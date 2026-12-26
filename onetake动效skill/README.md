@@ -164,8 +164,8 @@ why). The films' source code is not included.
 
 ### How a film is made
 
-1. **Deconstruct the reference in numbers:** how much of it is still, where it cuts, how its moves ease.
-2. **Randomly rotate at least three concepts, no consecutive repeats.** Each is one sentence about the *picture* — "one dot becomes everything", "one zoom through scale" — not three stories told with the same cards; a single film uses at least three distinct concepts in a seeded random sequence, and the same concept may not occupy two adjacent segments.
+1. **Deconstruct the reference in numbers:** how much of it is still, where it cuts, how its moves ease. No reference film? Pick a tonally matching official case in `cases/` as a numeric `--ref` benchmark (§1.6), take copy only from real product sources, and confirm a keep/drop table first.
+2. **Rotate ≥ 3 concepts, non-consecutive — inside one unified world.** A seeded PRNG draws and orders at least three distinct concept mechanics (no adjacent repeats). All of them run on the **same world geometry and one unbroken camera path** (scale zoom → chain reaction on its surface → material state change → LOD resolution reveal); rotating concepts never means building separate asset stages and crossfading between them.
 3. **A beat sheet for rhythm *and* carry.** Shot lengths vary by ≥ 4×, and every boundary names what survives it.
 4. **Compose** one HTML file on the move library. **Render** with motion blur. **Score** the sound from the film's events.
 5. **Verify**, then show a human.
@@ -251,8 +251,8 @@ onetake 把两个画面之间的交接处当成设计的重点。每一个交接
 
 ### 一条片子怎么做出来
 
-1. **先把参考片拆成数字**：静止占多少、在哪里剪、动作怎么缓动。
-2. **随机组合至少三种概念，相邻不重复**：每个概念是一句关于画面的话，比如"一个点变成一切""一个镜头穿过所有尺度"，而不是同一套卡片换三种讲法；一条片子至少用到 3 种不同概念，用带种子的随机序列排定段落，且相邻段落不得是同一概念。
+1. **先把参考片拆成数字**：静止占多少、在哪里剪、动作怎么缓动。没有参考片时，从 `cases/` 选一条气质相近的官方成片当数字基准 `--ref`（§1.6），文案只取真实产品资料并先确认取舍表。
+2. **同一统一世界里随机轮换 ≥ 3 种概念，相邻不重复**：用带种子随机序列抽排至少 3 种核心画面创意（相邻段不重复），但全部概念都在**同一批世界几何对象与一条不中断相机航向**上轮换机制（尺度穿越 → 表面连锁反应 → 材料状态变化 → 分辨率显影）；概念轮换绝不等于另搭素材场景再交叉淡化拼接。
 3. **写节拍表，节奏和衔接都要写**：镜头长短相差 4 倍以上，每个交接处都写明是什么东西活下来。
 4. **合成、渲染、配音**：在动作库上写一个 HTML 文件，带运动模糊渲染，按片子里的事件配声音。
 5. **过验收，再给人看。**
