@@ -165,7 +165,7 @@ why). The films' source code is not included.
 ### How a film is made
 
 1. **Deconstruct the reference in numbers:** how much of it is still, where it cuts, how its moves ease. No reference film? Pick a tonally matching official case in `cases/` as a numeric `--ref` benchmark (§1.6), take copy only from real product sources, and confirm a keep/drop table first.
-2. **Rotate ≥ 3 concepts, non-consecutive — inside one unified world.** A seeded PRNG draws and orders at least three distinct concept mechanics (no adjacent repeats). All of them run on the **same world geometry and one unbroken camera path** (scale zoom → chain reaction on its surface → material state change → LOD resolution reveal); rotating concepts never means building separate asset stages and crossfading between them.
+2. **Rotate ≥ 3 concepts, non-consecutive — inside one unified world.** A seeded PRNG draws and orders at least three distinct concept mechanics (no adjacent repeats). All of them run on the **same world geometry and one unbroken camera path**; never crossfade separate asset stages and never use AI-generated intermediate transition images. Only a one-sentence idea? Feed it straight into the one-sentence pipeline (§1.7, `references/one-sentence.md`) — extract 5 world-spec slots, state defaults, and render a 15s draft directly.
 3. **A beat sheet for rhythm *and* carry.** Shot lengths vary by ≥ 4×, and every boundary names what survives it.
 4. **Compose** one HTML file on the move library. **Render** with motion blur. **Score** the sound from the film's events.
 5. **Verify**, then show a human.
@@ -252,7 +252,7 @@ onetake 把两个画面之间的交接处当成设计的重点。每一个交接
 ### 一条片子怎么做出来
 
 1. **先把参考片拆成数字**：静止占多少、在哪里剪、动作怎么缓动。没有参考片时，从 `cases/` 选一条气质相近的官方成片当数字基准 `--ref`（§1.6），文案只取真实产品资料并先确认取舍表。
-2. **同一统一世界里随机轮换 ≥ 3 种概念，相邻不重复**：用带种子随机序列抽排至少 3 种核心画面创意（相邻段不重复），但全部概念都在**同一批世界几何对象与一条不中断相机航向**上轮换机制（尺度穿越 → 表面连锁反应 → 材料状态变化 → 分辨率显影）；概念轮换绝不等于另搭素材场景再交叉淡化拼接。
+2. **同一统一世界里随机轮换 ≥ 3 种概念，相邻不重复**：用带种子随机序列抽排至少 3 种核心画面创意（相邻段不重复），全部概念都在**同一批世界几何对象与一条不中断相机航向**上轮换机制；概念轮换绝不等于另搭素材场景交叉淡化，也**绝不使用 AI 生成的过渡中间图拼接**。只有一句话想法时走一句话成片流程（§1.7）：抽五个槽位、列默认假设直接渲染 15 秒草稿（`references/one-sentence.md`）。
 3. **写节拍表，节奏和衔接都要写**：镜头长短相差 4 倍以上，每个交接处都写明是什么东西活下来。
 4. **合成、渲染、配音**：在动作库上写一个 HTML 文件，带运动模糊渲染，按片子里的事件配声音。
 5. **过验收，再给人看。**
