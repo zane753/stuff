@@ -1,6 +1,6 @@
 # onetake 2.0——发布片（36.0 秒，一条 UI reel）
 
-`onetake-2-launch.mp4` 是通过版，1080p30，带完整混音：录制的拟音与铺底音乐。音乐是有授权的 Artlist 纯音乐，属于这条片子，不可挪用。片子源码不含在内；所用方法见 `references/ui-reel.md` 与 `references/sound.md` § *Sound-led edit*。
+`onetake-2-launch.mp4` 是通过版，1080p30，带完整混音：录制的拟音与铺底音乐。音乐是有授权的 Artlist 纯音乐，属于这条片子，不可挪用。片子源码不含在内；所用方法见 `references/ui-reel.md` 与 `references/sound.md` 中的 *Sound-led edit* 一节。
 
 **概念。** 观众看到一行字打进 Agent 输入框，看了一条发布片，最后发现这条片子就是那行字的回复。一个承接物贯穿始终：一圈淡淡的单色光晕，带点阵屏贴着当前活动元素，外加一个蓝点。
 

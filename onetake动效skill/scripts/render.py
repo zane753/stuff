@@ -58,7 +58,7 @@ wider change no longer than --read-burst (default 0.25 s: a column stepping one 
 a longer run is the picture moving, and the window fails. `live` boxes are left out of the comparison (a video playing
 inside the UI). A failed window fails the render: the film is written as <out>.FAILED.mp4 so it can be looked at, the
 render.json says read_ok false and lists the runs, and the exit status is 1. What it cannot see: a small card
-breathing in place stays local — that rule (§7b of references/product-demo.md) is still checked by eye.
+breathing in place stays local — that rule (section 7b of references/product-demo.md) is still checked by eye.
 
 Writes <out>.render.json next to the film (fps, scale, shutter, samples, workers, frames, captures, cut frames,
 seconds); verify_promo.py reads it to know whether fast moves were rendered with blur.

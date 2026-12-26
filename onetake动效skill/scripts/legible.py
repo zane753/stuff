@@ -11,7 +11,7 @@ on top of the picture? Samples a comp's `window.__legible(t)` at 10 Hz and print
 
 zones.json: {"subtitles": [x0, y0, x1, y1], "speaker": [x0, y0, x1, y1]} in fractions of the frame (0–1).
 
-The contract (references/3d.md § text in the world): `__legible(t)` seeks to comp time t and
+The contract (references/3d.md 的 text in the world 一节): `__legible(t)` seeks to comp time t and
 returns [{word, px, squash, inFrame, pts}] for each word inside its read window — from when it has typed to when the
 beat moves on — where pts are the screen points ([x, y] or null) to test against the zones. Words outside their read
 window are not listed. What one accepted video held: ≥ 24 px and ≥ 0.6 everywhere, 40–80 px / 0.7–0.9 after its fixes.

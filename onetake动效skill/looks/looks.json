@@ -1,5 +1,5 @@
 {
-  "about": "Starting looks, each measured from an accepted film and set in OFL faces that ship in looks/fonts. A look is picked by name in the concept round (SKILL.md §2), or made from the product with `look.py from-shot`; it is never a silent default. Every look has the same eight colours and three faces, so a comp written against the tokens can switch looks by name.",
+  "about": "Starting looks, each measured from an accepted film and set in OFL faces that ship in looks/fonts. A look is picked by name in the concept round (SKILL.md 第 5 节), or made from the product with `look.py from-shot`; it is never a silent default. Every look has the same eight colours and three faces, so a comp written against the tokens can switch looks by name.",
   "tokens": {
     "ground": "the frame's ground — the 70 % of the picture",
     "deep": "a second ground: vignette edge, far plane, a well under cards",
