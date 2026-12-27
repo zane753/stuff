@@ -259,7 +259,7 @@ python "<workbuddy-docx 插件目录>/skills/html-to-doc/scripts/convert_doc.py"
 ## 五、版本纪律与协作
 
 1. 任何流程、方法论、判断口径、标签体系、成长维度、表格规范或文件边界调整，**先执行一次 `git commit`**（固化前态），**再迭代本 skill** 的 `SKILL.md` 或 `references/`，完成后再 commit 一次。顺序不可颠倒，详见根目录 `AGENTS.md`。
-2. **只维护两处，不搞多份副本**：唯一权威源 `C:/Users/user/Documents/GitHub/stuff/改简历skill/`（GitHub 本地克隆，含 README/AGENTS）与技能栏安装位 `~/.workbuddy/skills/改简历/`（只放 `SKILL.md`、`references/`、`scripts/`）；两处正文逐字一致。需要打包 `改简历.skill` 时用临时目录按 kebab-case frontmatter 调 `package_skill.py`，打包完即删临时目录，不留常驻分发源与上传中转目录。同步 `.workbuddy/memory/MEMORY.md` 与当日日志后推送远端。
+2. 保留四处各有用途的位置并同步（权威源 `Documents/GitHub/stuff/改简历skill/`、技能栏安装位 `~/.workbuddy/skills/改简历/`、项目级工作区自包含副本 `.workbuddy/skills/改简历/`、打包分发源 `~/.qclaw/skills/resume-writing-workflow/`），四处**正文逐字一致**，仅 qclaw 的 frontmatter 适配 kebab-case `name: resume-writing-workflow`；按 `quick_validate.py` + `package_skill.py` 重打包 `改简历.skill`。同步 `.workbuddy/memory/MEMORY.md` 与当日日志后推送远端。
 3. 后台调研子智能体任务书：`references/research-subagent.md`；一手证据台账与工作↔能力映射落 `output/research/`。
 
 ## 参考资源
