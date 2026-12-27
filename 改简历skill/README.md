@@ -22,7 +22,7 @@
 
 - 技能栏扫描目录：`~/.workbuddy/skills/改简历/`，把本文件夹内 `SKILL.md`、`references/`、`scripts/` 原样放进去即可。
 - qclaw 分发源需 kebab-case 技术名：`~/.qclaw/skills/resume-writing-workflow/`；用 `package_skill.py` 打包为 `改简历.skill`。
-- 项目级 git 副本：`.workbuddy/skills/改简历/`；GitHub 本地克隆：`Documents/GitHub/stuff/改简历skill/`。四处正文必须逐字一致，仅 frontmatter 按各自命名规范适配。
+- **唯一权威源**：`Documents/GitHub/stuff/改简历skill/`（GitHub 本地克隆，远端同目录）；**技能栏安装位**：`~/.workbuddy/skills/改简历/`。只维护这两处，正文逐字一致；不再保留项目级副本、qclaw 常驻分发源与工作区上传中转目录。
 - 改简历前先读 `SKILL.md` 与 `references/pitfalls.md`。
 
 ## 核心口径速查
@@ -38,4 +38,4 @@
 
 ## 版本纪律
 
-每次流程调整都必须迭代 skill，且**迭代前先执行一次 `git commit`** 固化前态，再迭代并同步四处副本，最后再 commit。详见 `AGENTS.md`。
+每次流程调整都必须迭代 skill，且**迭代前先执行一次 `git commit`** 固化前态，再迭代权威源并同步安装位，最后再 commit 并推送远端。详见 `AGENTS.md`。
