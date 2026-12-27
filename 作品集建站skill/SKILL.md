@@ -5,7 +5,7 @@ description: >-
   Use when 用户要求搭建个人作品集网站、AI 影视作品网站、用 Codex 生成网站、整理作品素材命名、优化作品网站提示词、部署 Netlify 链接，或要求迭代本流程。
   Do NOT use when 用户只需要写一个纯文本简历、做 PPT、或仅询问网站配色/前端框架概念而不涉及建站执行。
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   domain: portfolio-website
   agent_created: true
   triggers: [作品集网站, 个人网站, Codex 建站, AI影视作品集, 素材整理, 万能提示词, Netlify 部署, 迭代本流程]
@@ -14,7 +14,7 @@ metadata:
 # 作品集建站 · 作业标准
 
 本文件分五节，每块内容都有归属：**一、定位与边界** → **二、流程总览** → **三、九步执行** → **四、规则与禁止** → **五、版本纪律与协作**。
-模块清单、参数化提示词骨架与验收表见 `references/playbook.md`；常见故障与回归检查见 `references/troubleshooting.md`；素材只读审计脚本见 `scripts/audit_materials.py`。
+模块清单、参数化提示词骨架与验收表见 `references/playbook.md`；常见故障与回归检查见 `references/troubleshooting.md`；素材只读审计脚本见 `scripts/audit_materials.py`；真实站点实读调研提炼的设计基准见 `references/design-benchmarks.md`。
 
 ---
 
@@ -103,6 +103,8 @@ metadata:
 
 **多风格 demo 比选（v1.1.0）**：用户尚未确定视觉方向时，先基于同一套真实作品数据并行产出 2–3 套单文件静态 demo（如「影院极简／黑白银灰」「冷光实验室／技术驱动」「导演作品册／浅色编辑排版」），统一具备能力线筛选、项目详情弹窗与移动端适配；封面在素材未到位时统一用风格化占位并显式标注「封面占位」，不下载全量视频。用户选定方向后再进入正式建站，避免整站返工。
 
+**设计调研先行（v1.2.0）**：当用户反馈 demo「偏通用／不够有设计感」，或对视觉方向无定论时，先做真实样本调研再改版——用 agent-reach web 通道检索并**实读**「同类型 AI 影视创作者 / 导演与影视公司 / 审美相邻（游戏场景、视觉艺术、编辑型模板）」三类站点，配合浏览器截图核对视觉；逐站提炼「最重要的一处设计」与「可借鉴的一点」，对照 `references/design-benchmarks.md` 的反模式清单修正后再出新版。禁止凭印象套用卡片网格模板；**真实作品帧是高级感的第一载体**，无帧阶段须明确标注占位并优先闭环素材。
+
 **持续更新预留（v1.1.0）**：数据层与视图层分离，作品清单独立存于 `data/works.json`（demo 阶段可内嵌为 `WORKS` 数组，定稿后拆出）。字段规范与增量更新三步流程见 `references/playbook.md §9`；新增作品只追加数据记录与按命名规则放入素材，不改页面代码、不动结构。
 
 ### 第 5 步：按模块增量修改，不推倒重来
@@ -170,5 +172,6 @@ metadata:
 
 - `references/playbook.md`：模块清单、参数化提示词骨架、命名规范、验收表与四类变体映射。
 - `references/troubleshooting.md`：增量修订与故障排查清单。
+- `references/design-benchmarks.md`：真实站点设计基准库（苹果设计系统、AI 影视创作者、Filmfolio 导演案例、审美相邻样本、反模式与落地顺序）。
 - `scripts/audit_materials.py`：素材目录只读审计与命名建议脚本。
 - `AGENTS.md`：本 skill 的版本纪律与 GitHub 协作口径（仓库根目录另有同名全局规则）。
