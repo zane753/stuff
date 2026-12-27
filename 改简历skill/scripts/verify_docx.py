@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""校验对标样本/可投简历 docx：按 T 梯队分层检查 ATS 词命中、禁用词清除、
-七类硬实力标签计数、二次转义检查。
+"""校验对标样本/可投简历 docx：按 T 梯队分层检查 ATS 证据词命中、禁用词清除、
+硬实力六类四字能力标签计数、软实力不重复、无 AI 独立能力标签、表格用途说明与二次转义检查。
 
 用法：
     python verify_docx.py <docx路径> [--tier T1] [--json]
@@ -36,7 +36,10 @@ T_TERMS = {
     ],
 }
 
-HARD_SKILLS = ["内容生产", "交易转化", "用户运营", "产品与业务运营", "数据分析", "流量增长", "AI工作流"]
+# 第 4 步 ATS 能力模型必须是四字且归入硬实力/软实力；AI 不单列
+HARD_SKILLS = ["内容生产", "流量增长", "用户运营", "交易转化", "业务运营", "数据分析"]
+SOFT_SKILLS = ["问题识别", "异常处理", "项目管理", "协同推动", "交付稳定", "快速学习"]
+AI_STANDALONE_LABELS = ["AI工作流", "AI 工作流", "AI提效", "AI 提效", "【AI"]
 
 FORBIDDEN = [
     "三段是同一件事",
@@ -48,6 +51,7 @@ FORBIDDEN = [
     "18 家面馆", "十八家面馆", "会员券包", "核销 1,800",
     "P&amp;L",
     "中等规格", "取中等",  # T 度已取代模糊的"中等"说法
+    "产品与业务运营",  # 非四字，须用表 9 的四字节形式
 ]
 
 
@@ -72,7 +76,14 @@ def main():
     missing_by_tier = {t: [k for k in T_TERMS[t] if k not in text] for t in tiers}
     blocking_missing = [k for t in tiers if t != "T0" for k in missing_by_tier[t]]
     found_forbidden = [k for k in FORBIDDEN if k in text]
+    ai_label_hits = [k for k in AI_STANDALONE_LABELS if k in text]
     skill_counts = {k: text.count(k) for k in HARD_SKILLS}
+    soft_counts = {k: text.count(k) for k in SOFT_SKILLS}
+    soft_repeated = [k for k, c in soft_counts.items() if c > 1]
+    table_caption_count = text.count("｜用途：")
+    ok = (not blocking_missing and not found_forbidden and not ai_label_hits
+          and not soft_repeated and all(c == 1 for c in skill_counts.values())
+          and table_caption_count > 0)
     result = {
         "docx": args.docx,
         "tier": args.tier,
@@ -81,8 +92,12 @@ def main():
         "t0_gap_hint": missing_by_tier.get("T0", []),
         "missing_main_terms": blocking_missing,
         "forbidden_hits": found_forbidden,
+        "ai_standalone_label_hits": ai_label_hits,
         "hard_skill_counts": skill_counts,
-        "pass": not blocking_missing and not found_forbidden,
+        "soft_skill_counts": soft_counts,
+        "soft_repeated": soft_repeated,
+        "table_caption_count": table_caption_count,
+        "pass": ok,
     }
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -92,9 +107,12 @@ def main():
             print(f"  {t} 缺失:", missing_by_tier[t] or "无")
         print("主体词缺失:", blocking_missing or "无")
         print("禁用词命中:", found_forbidden or "无")
-        print("七类硬实力计数:", skill_counts)
-        print("结论:", "通过" if result["pass"] else "未通过")
-    return 0 if result["pass"] else 1
+        print("AI 独立能力标签命中:", ai_label_hits or "无")
+        print("六类四字硬实力计数:", skill_counts)
+        print("六类四字软实力计数:", soft_counts, "| 重复:", soft_repeated or "无")
+        print("表格用途说明行数:", table_caption_count)
+        print("结论:", "通过" if ok else "未通过")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
