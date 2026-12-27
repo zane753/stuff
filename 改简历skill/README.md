@@ -15,7 +15,7 @@
 │   ├── sources.md       关键文件路径、来源分级与一手证据台账、HTML→DOCX 转换脚本
 │   └── research-subagent.md  第 3 步后台调研子智能体任务书（工作内容与能力映射）
 └── scripts/
-    └── verify_docx.py   docx 校验脚本（四块结构、机筛必须词匹配比、T0/T1/T2/all、禁用词、四字标签计数、二次转义）
+    └── verify_docx.py   docx 校验脚本（四块结构、机筛必须词匹配比、T0/T1/T2/all、逐条软硬实力与四字能力标注、禁用词、二次转义）
 ```
 
 ## 安装与使用
