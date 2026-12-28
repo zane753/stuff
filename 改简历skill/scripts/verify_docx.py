@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """校验对标简历/自己的简历 docx：固定四块结构、机筛必须词命中率、
-每条经历的能力模型为纯四字真言（【四字】〔硬实力｜T档〕／〔软实力〕）、
+每条经历的能力模型为纯四字真言（【四字】〔硬实力｜所属大类｜T档〕／〔软实力｜所属大类〕）、
 无抽象能力名冒充能力模型、无 AI 独立标签、无经历段公式与禁用词、
 二次转义检查。
 
@@ -85,20 +85,43 @@ def main():
     blocking_missing = [k for t in tiers if t != "T0" for k in missing_by_tier[t]]
     found_forbidden = [k for k in FORBIDDEN if k in text]
     ai_label_hits = [k for k in AI_STANDALONE_LABELS if k in text]
-    # 能力模型只能是四字真言：硬实力写【四字真言】〔硬实力｜T档〕，软实力写【四字真言】〔软实力〕
-    # group: 1=序号 2=【…】 3=四字 4=〔…〕 5=大类 6=T档 7=非T档的其他｜后缀（抽象能力名冒充）
+    # 能力模型只能是四字真言：硬实力【四字】〔硬实力｜所属大类｜T档〕，软实力【四字】〔软实力｜所属大类〕
     entries = list(re.finditer(
-        r"([①②③④⑤⑥⑦⑧⑨⑩])(【([^】]+)】)\s*(〔(硬实力|软实力)(?:｜(T[0-3])|｜([^〕]+))?〕)?", text))
+        r"([①②③④⑤⑥⑦⑧⑨⑩])(【([^】]+)】)\s*(〔([^〕]+)〕)?", text))
     unlabeled = [m.group(2) for m in entries if not m.group(4)]
     not_four = [m.group(2) for m in entries if len(m.group(3)) != 4]
-    abstract_label = [m.group(2) for m in entries if m.group(7)]
-    category_counts = {
-        "硬实力": sum(1 for m in entries if m.group(5) == "硬实力"),
-        "软实力": sum(1 for m in entries if m.group(5) == "软实力"),
-    }
-    hard_missing_tier = [m.group(2) for m in entries if m.group(5) == "硬实力" and not m.group(6)]
-    soft_with_tier = [m.group(2) for m in entries if m.group(5) == "软实力" and m.group(6)]
-    tier_counts = {t: sum(1 for m in entries if m.group(6) == t) for t in ["T0", "T1", "T2", "T3"]}
+    category_counts = {"硬实力": 0, "软实力": 0}
+    tier_counts = {t: 0 for t in ["T0", "T1", "T2", "T3"]}
+    missing_category = []
+    invalid_category = []
+    hard_missing_tier = []
+    soft_with_tier = []
+    for m in entries:
+        body = m.group(5)
+        if not body:
+            continue
+        parts = [p.strip() for p in body.split("｜")]
+        cat = parts[0]
+        if cat == "硬实力":
+            category_counts["硬实力"] += 1
+            if len(parts) < 2 or not parts[1]:
+                missing_category.append(m.group(2))
+            elif parts[1] not in HARD_SKILLS:
+                invalid_category.append(m.group(2) + "→" + parts[1])
+            if len(parts) < 3 or not re.fullmatch(r"T[0-3]", parts[2]):
+                hard_missing_tier.append(m.group(2))
+            else:
+                tier_counts[parts[2]] += 1
+        elif cat == "软实力":
+            category_counts["软实力"] += 1
+            if len(parts) < 2 or not parts[1]:
+                missing_category.append(m.group(2))
+            elif parts[1] not in SOFT_SKILLS:
+                invalid_category.append(m.group(2) + "→" + parts[1])
+            if len(parts) > 2:
+                soft_with_tier.append(m.group(2))
+        else:
+            invalid_category.append(m.group(2) + "→" + cat)
 
     missing_sections = [s for s in SECTIONS if s not in text]
     must_terms = [k.strip() for k in args.must.split(",") if k.strip()]
@@ -108,11 +131,12 @@ def main():
     # 自己的简历（--tier T2）不得出现 T0 授权词：对标 T0 必须降一档改写（SKILL.md 表 12）
     t0_leak = [k for k in T_TERMS["T0"] if k in text] if args.tier == "T2" else []
     # 自己的简历（--tier T2）硬实力不得标 T0；两份简历硬实力均须标 T 档、软实力不标
-    t0_tagged = [m.group(2) for m in entries if m.group(6) == "T0"] if args.tier == "T2" else []
+    t0_tagged = [m.group(2) for m in entries
+                 if m.group(5) and "｜T0" in m.group(5)] if args.tier == "T2" else []
     ok = (not blocking_missing and not found_forbidden and not ai_label_hits
-          and not unlabeled and not not_four and not abstract_label
-          and not hard_missing_tier and not soft_with_tier and not t0_tagged
-          and not missing_sections and not missing_must and not t0_leak)
+          and not unlabeled and not not_four and not invalid_category
+          and not missing_category and not hard_missing_tier and not soft_with_tier
+          and not t0_tagged and not missing_sections and not missing_must and not t0_leak)
     result = {
         "docx": args.docx,
         "tier": args.tier,
@@ -126,12 +150,13 @@ def main():
         "entry_count": len(entries),
         "unlabeled_entries": unlabeled,
         "not_four_char_mantra": not_four,
-        "abstract_model_labels": abstract_label,
-        "category_counts": category_counts,
-        "tier_counts_on_hard": tier_counts,
+        "abstract_model_labels": invalid_category,
+        "missing_category": missing_category,
         "hard_missing_tier": hard_missing_tier,
         "soft_with_tier": soft_with_tier,
+        "tier_counts_on_hard": tier_counts,
         "t0_tagged_in_self_resume": t0_tagged,
+        "category_counts": category_counts,
         "missing_sections": missing_sections,
         "must_hit": must_hit,
         "must_total": len(must_terms),
@@ -151,8 +176,8 @@ def main():
         print("禁用词命中:", found_forbidden or "无")
         print("AI 独立能力标签命中:", ai_label_hits or "无")
         print("四块结构缺失:", missing_sections or "无")
-        print(f"经历条数: {len(entries)} | 未标软硬: {unlabeled or '无'} | 非四字真言: {not_four or '无'} | 抽象能力名冒充: {abstract_label or '无'}")
-        print("软硬大类计数:", category_counts)
+        print(f"经历条数: {len(entries)} | 未标软硬: {unlabeled or '无'} | 非四字真言: {not_four or '无'} | 非法/抽象大类: {invalid_category or '无'}")
+        print("软硬大类计数:", category_counts, "| 缺所属大类:", missing_category or "无")
         print("硬实力 T 档分布:", tier_counts, "| 硬实力缺 T 档:", hard_missing_tier or "无",
               "| 软实力误标 T 档:", soft_with_tier or "无")
         if args.tier == "T2":
