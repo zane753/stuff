@@ -320,3 +320,22 @@
 3. **反 UI 化约束**：表现「生成中的画面 / 镜头」时用光与暗界定形体，不出现显示器、矩形硬边框、进度条、刻度或镜头刻字；负面词补 `screen, monitor, UI, frame, border, lens engraving, brand markings`。
 4. **主题锚定版四方向**（替代 §12.6 初版，均为待生成候选）：A《生成中的一帧》（光丝粒子凝聚 16:9 影像帧，首选，唯一同时点明 AI 与影视）；B《镜头吞光》（电影镜头 + 遮光斗 + 金色卷曲光弧，最稳、贴 TVC）；C《一匹戏绸》（黑底绯红戏绸 + 顶光投出戏剧剪影，贴漫剧）；D《光的展台》（商业静物顶光 + 悬浮展台 + 抽象几何体，贴商务合作）。完整描述见工作区 `动态壁纸拆解与首屏方案.md §0、§5`。
 
+### 12.8 本机动态壁纸视频接入（v1.7.0）
+
+用户指定本机 Wallpaper Engine 目录（常见路径 `E:\Steam\steamapps\workshop\content\431960\<workshopid>`）时按以下顺序执行，不重新生成素材：
+
+1. **判格式**：读 `project.json` 的 `type` 与 `file`。`type: video` 且 `file` 为 mp4 可直接用；`type: scene` 的 `scene.pkg` 是引擎专有包、网页不可播放，仅有 192×192 级 `preview.gif` 时不可用作高清首屏。
+2. **抽帧核实本体**：用 `ffmpeg -ss <t> -i <mp4> -frames:v 1` 在多个时间点抽帧拼图，确认**视频本体**无文字/水印/歌词（预览图自带的文字可能不在正片里），并挑构图最稳的段落。
+3. **压制循环片段**：
+   ```
+   ffmpeg -y -ss 10 -t 10 -i "<源.mp4>" -vf "scale=1920:1080:flags=lanczos,fps=25" \
+     -an -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p -movflags +faststart \
+     "demos/assets/hero/<name>.mp4"
+   ffmpeg -y -ss 10 -i "<源.mp4>" -frames:v 1 -vf "scale=1920:1080:flags=lanczos" \
+     -q:v 3 "demos/assets/hero/<name>-poster.jpg"
+   ```
+   目标：10 秒、静音、约 2–3MB、1920×1080、25fps；首帧另存 `poster` 兜底。
+4. **页面接入**：`<video autoplay muted loop playsinline preload="metadata" poster="..." src="...">`，`object-fit:cover`；按画面明暗加强左下压字遮罩（参考 `linear-gradient(180deg,...) + linear-gradient(90deg,...)`）；`prefers-reduced-motion: reduce` 时用脚本 `pause()`。
+5. **验收**：桌面 1440px 与移动端 390px 截图核验压字对比度 ≥ 4.5:1、无横向溢出；确认视频无文字水印。
+6. **版权边界**：第三方创意工坊壁纸仅作 demo 演示，页面标注「版式演示 · 非本人作品」，上线前须替换或取得授权；不得冒用作者署名。
+
