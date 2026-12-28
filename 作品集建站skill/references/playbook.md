@@ -242,6 +242,20 @@
 - **验收方法**：用浏览器自动化以 60ms 间隔连续采样 30+ 帧胶囊 `getBoundingClientRect().x` 与 `.on` 项，验证每次点击的 active 翻转次数为 0、胶囊单次平滑抵达后稳定；再单向滚动全页，切换次数应等于章节数。
 - **页眉品牌位**：飞书第 1.1 节「首页 Home」列「你的名字 / 品牌名」二选一，示例结构为 `LULU AI STUDIO` + `AI视觉创作者 / AI影视导演 / 品牌视觉内容创作者` + 一句定位句。调研显示个人导演站（Itay Shay、Benny Wang®、László Gaál、Erik Luo）多用真名，厂牌型站（APOSTLE®、NextFrame AI Studio、AEM、Secret Level）用厂牌名。**站名须由用户确认，不得默认用个人姓名，也不得连续凭空造名**：给出真实命名结构对照后请用户定名或给参照，再把姓名移至关于区与页脚。
 
+### 11.5 容器弹性居中与全站左边界对齐（v1.12.0）
+
+用户说「固定太死板，看着舒服就行」时，选**弹性居中 + 全站严格对齐**，不要页眉贴边固定：
+
+```css
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(22px,3.6vw,60px)}
+.hero{display:flex;flex-direction:column;justify-content:flex-end;touch-action:pan-y}
+.hero > .wrap:not(.hero-foot){position:relative;z-index:2;flex:none;width:100%}
+```
+
+- **为什么排除 `.hero-foot`**：`.hero-foot.wrap` 同为 `.hero` 直接子元素，若写 `.hero .wrap` 会同时命中它，把 `position:absolute` 覆盖为 `relative`（特异性 0,2,0 > 0,1,0），并把底部条挤进 flex 流；同时 flex 行布局下普通 `.hero .wrap` 的 `width:100%` 会被压成父宽一半，造成首屏与全站左边界错位 80–314px。改用 `flex-direction:column` + `flex:none;width:100%` 后，交叉轴的 `margin:0 auto` 使容器在超宽屏正确居中。
+- **弹性边距**：`clamp(22px,3.6vw,60px)` 在 575px 为 22px、1440px 约 52px、1907px 封顶 60px；容器上限 1440px，超宽屏两侧留白随窗口增长但不会过空，也不锁死边距。阅读行宽仍由 `max-width` 局部约束（claim 760px、about-copy 520px、sec-note 430px）。
+- **验收**：在 390 / 575 / 1440 / 1907 四档宽度用自动化读取 `header .wrap`、`.hero > .wrap:not(.hero-foot)`、`.hero-foot.wrap`、`#work .wrap`、`#about .wrap`、`footer .wrap` 的 `x + paddingLeft`，要求全部相等；`.hero-foot` 须为 `position:absolute` 且贴在首屏底部；`scrollWidth > innerWidth` 为 false。
+
 ---
 
 ## 12. 首屏主视觉规范（v1.4.0）
