@@ -231,10 +231,15 @@
 4. 上线前全量替换为本人成片与封面；替换只改 `assets/covers/` 与 `works-demo.js/json`，页面结构不动。
 5. 抓取脚本要点：先取列表页 `__NEXT_DATA__` 中的作品数组（含 `cover`、`duration`、`count.count_view`、`count.count_like`、`categories`、`web_url`），带 `Referer` 下载封面到本地，避免上线后外链失效。
 
-### 11.4 导航滑动胶囊与品牌名（v1.9.0）
+### 11.4 导航滑动胶囊与品牌名（v1.10.0）
 
-- **白胶囊 = 选中指示器**：`nav` 内放 `<span class="nav-pill">`，绝对定位、置于文字下层（`z-index:0`），文字 `z-index:1`；JS 按当前项的 `offsetLeft / offsetWidth` 设置 `--pill-x`、`--pill-w`，用 `transform: translate3d(x,-50%,0)` + `width` 过渡 `460ms cubic-bezier(.22,1,.36,1)`，当前项文字反色 `#111`。点击与 `IntersectionObserver` 滚动联动均触发滑动；`prefers-reduced-motion` 下关闭过渡；移动端隐藏普通导航项时胶囊落到 CTA 上。
-- **锚点去重**：导航项（作品 / 关于 / 联系）各指唯一 section；「合作洽谈」等 CTA 改用 `mailto:<邮箱>` 或独立合作入口，禁止与「联系」共用 `#contact`。点击 CTA 时胶囊可短暂滑至该项（约 1.2s 后回到当前章节项），不产生页面跳转冲突。
+- **白胶囊 = 当前章节指示器**：`nav` 内放 `<span class="nav-pill">`，绝对定位、置于文字下层（`z-index:0`），文字 `z-index:1`；只对「作品 / 关于 / 联系」三个章节生效，初始 `opacity:0`，进入章节后加 `.show` 淡入。JS 按当前项的 `offsetLeft / offsetWidth`（左右各加 `pad:13`）设置 `--pill-x`、`--pill-w`，用 `transform: translate3d(x,-50%,0)` + `width` 过渡 `460ms cubic-bezier(.22,1,.36,1)`，当前项文字反色 `#111`；`prefers-reduced-motion` 下关闭过渡；移动端隐藏章节链接时胶囊隐藏。
+- **防抽搐三要件（v1.10.0，实测修复）**：
+  1. **确定性位置判据**：`probe = window.scrollY + window.innerHeight * 0.42`，按章节 `offsetTop` 升序取最后一个 `offsetTop <= probe` 的 id；`scroll` 事件用 `requestAnimationFrame` 节流。**不要用 `IntersectionObserver` 的 `intersectionRatio` 排序 + 窄 `rootMargin`**——平滑滚动时相邻章节会反复成为 `vis[0]`，胶囊在两点之间抽搐。
+  2. **点击锁**：点击章节链接后立即 `navLock = true` 并 `setNav(key)`，在 `scrollend` 事件解锁（并 `setTimeout` 1500ms 兜底），解锁后再执行位置同步；期间滚动事件不改 active，杜绝「跳到目标后又跳回」。
+  3. **CTA 不参与胶囊**：「合作洽谈」为独立描边按钮（`border:1px solid rgba(255,255,255,.26)`，hover 微亮），直接 `mailto:`；禁止胶囊滑到 CTA 后定时弹回。
+- **锚点去重**：导航项（作品 / 关于 / 联系）各指唯一 section；「合作洽谈」等 CTA 改用 `mailto:<邮箱>` 或独立合作入口，禁止与「联系」共用 `#contact`。
+- **验收方法**：用浏览器自动化以 60ms 间隔连续采样 30+ 帧胶囊 `getBoundingClientRect().x` 与 `.on` 项，验证每次点击的 active 翻转次数为 0、胶囊单次平滑抵达后稳定；再单向滚动全页，切换次数应等于章节数。
 - **页眉品牌位**：飞书第 1.1 节「首页 Home」列「你的名字 / 品牌名」二选一，示例结构为 `LULU AI STUDIO` + `AI视觉创作者 / AI影视导演 / 品牌视觉内容创作者` + 一句定位句。调研显示个人导演站（Itay Shay、Benny Wang®、László Gaál、Erik Luo）多用真名，厂牌型站（APOSTLE®、NextFrame AI Studio、AEM、Secret Level）用厂牌名。**站名须由用户确认，不得默认用个人姓名，也不得连续凭空造名**：给出真实命名结构对照后请用户定名或给参照，再把姓名移至关于区与页脚。
 
 ---
