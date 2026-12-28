@@ -15,6 +15,7 @@
 9. [作品体系与持续更新数据规范](#9-作品体系与持续更新数据规范)
 10. [多风格 demo 比选规范](#10-多风格-demo-比选规范)
 11. [视频展示区排版规范（v1.3.0）](#11-视频展示区排版规范v130)
+12. [首屏主视觉规范（v1.4.0）](#12-首屏主视觉规范v140)
 
 ---
 
@@ -229,4 +230,61 @@
 3. 不冒用署名、不编造剧情简介；原片链接指向原始来源页。
 4. 上线前全量替换为本人成片与封面；替换只改 `assets/covers/` 与 `works-demo.js/json`，页面结构不动。
 5. 抓取脚本要点：先取列表页 `__NEXT_DATA__` 中的作品数组（含 `cover`、`duration`、`count.count_view`、`count.count_like`、`categories`、`web_url`），带 `Referer` 下载封面到本地，避免上线后外链失效。
+
+---
+
+## 12. 首屏主视觉规范（v1.4.0）
+
+用户明确意见：首屏氛围可以，但**画面自带的水印/品牌字太扎眼**，应改用 AI 生成、画面内不要有任何文字、最好会动。本节为首屏背景的硬性口径。
+
+### 12.1 硬约束
+
+| 项 | 要求 |
+|---|---|
+| 画幅 | 16:9（页面 `object-fit:cover`，主视觉略偏上中） |
+| 文字 | 画面内不得出现任何文字、字母、数字、字幕、Logo、招牌、铭牌、镜头刻度 |
+| 水印 | 不得出现水印、角标、边框、UI 元素 |
+| 明暗分区 | 左 1/3 与下 1/3 保持暗、空、低对比，供白色姓名与主张句压字（对比度 ≥ 4.5:1） |
+| 色板 | 黑 / 银灰 / 靛蓝为主，仅一处克制的暖光或冷光高光，与整站黑白银灰一致 |
+| 质感 | 35mm 胶片颗粒、轻微 halation、anamorphic flare、浅景深 |
+| 主体 | 人物一律剪影或背影，不露正脸；主体偏右 1/3 |
+
+### 12.2 四个可选方向（按需取用或扩展）
+
+| 方向 | 画面 | 动势元素 | 气质 |
+|---|---|---|---|
+| ① 雾光剪影 · 暮色海岸 | 蓝调时刻海边高地，右侧背影剪影，海平线一条暗玫瑰/淡琥珀雾光 | 海雾流动、发丝衣角、光带明灭 | 最接近原始氛围，温和、有温度 |
+| ② 片场光柱 · 摄影机剪影 | 暗调摄影棚，右上斜切体积光柱 + 浮尘，右侧摄影机三脚架剪影，远处工作人员剪影 | 光柱起伏、尘埃漂浮、焦平面缓拉 | 最贴合「专业 AI 影视创作者 / 导演」，广告与 TVC 指向 |
+| ③ 镜头光学 · 抽象光影 | 电影镜头前组镜片极近特写，散景星点、镀膜反光、薄烟 | 散景游移、反光位移、烟横向飘 | 最克制、最品牌化，不依赖人物 |
+| ④ 夜风天台 · 城市散景 | 雨后夜晚天台，右侧男性背影剪影，城市溶进雾里只剩窗灯与街灯光斑（无招牌） | 灯点闪烁、地面薄雾、衣角 | 都市短剧指向，冷蓝 + 稀疏暖光 |
+
+**生成提示词骨架**（英文出图更稳，逐条带齐约束）：
+> `[场景与时间]`, `[主体：剪影/背影 + 位于 right third]`, `[光线：一处主光 + 色彩]`, `[氛围元素：mist / beam / dust / smoke / bokeh]`, `35mm film grain, gentle halation, anamorphic flare, shallow depth of field`, `the left third and bottom third of the frame are dark, calm and empty`, `restrained cool silver-grey and black palette with one warm/cool glow`, `Absolutely no text, no letters, no numbers, no words, no watermark, no logo, no signage, no captions, no symbols, no UI, no borders.`
+
+**负面词**：`text, letters, typography, words, numbers, captions, subtitles, watermark, logo, brand name, signage, billboard, UI, frame, border, signature, distorted face, extra limbs, oversaturated, neon clutter`（镜头类加 `engraved markings on the lens barrel`）。
+
+**尺寸提示**：生图最小像素约 2560×1440，按该尺寸生成，再压 1024×576 作预览候选；尺寸校验失败不扣积分。
+
+### 12.3 筛选与验收
+
+1. 左下 1/3 压白色大字后是否仍清晰；
+2. 去掉文字后氛围是否仍成立（不靠文案撑画面）；
+3. 是否天然带可动元素；
+4. 与作品区视频卡片的高信息量是否冲突——首屏宜更空、更慢、更暗；
+5. 人物不露正脸，避免与本人形象不一致。
+
+### 12.4 动效落地两条路径
+
+| 路径 | 做法 | 成本 | 适用 |
+|---|---|---|---|
+| A. 静图 + CSS 动效 | `hero-bg` 两层：底层图片 16–24s 慢速缩放平移循环（Ken Burns），上层线性渐变光带每 8–12s 扫过一次 + 极淡颗粒；`@media (prefers-reduced-motion:reduce)` 全部停用 | 0，即时 | 先看整体效果，随时换图 |
+| B. 图生视频循环 | 以选定静图为首帧，5s，提示词写「locked-off camera / very slow push-in, drifting mist, no cuts, no text appears, seamless loop」；页面用 `<video autoplay muted loop playsinline poster="静图">`，静图兜底；导出 mp4(H.264)/webm，压至约 2MB 内；移动端可只加载静图 | 约 50–100 积分/条，1–3 分钟 | 定稿上线前 |
+
+接入要求：`hero-bg img/video { width:100%; height:100%; object-fit:cover }`；遮罩渐变保持「上 .62 → 中 .18 → 下 .74 → 底部纯底」与左侧 90° 渐暗，确保任何底图下压字都可读。
+
+### 12.5 候选交付物
+
+- 提示词文档：`首屏视觉提示词.md`（约束 / 四方向 / 负面词 / 取舍标准 / 落地路径）；
+- 候选样图：`demos/assets/hero/cand-N-*.png`（2560×1440 原件）+ 同名 `.jpg`（1024×576 预览）；
+- 选定后替换 `hero-bg` 底图并接入动效路径，再进入其余模块微调。
 
