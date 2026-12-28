@@ -1,6 +1,6 @@
 # 作品集建站skill
 
-个人作品网站搭建流程技能包（WorkBuddy 技能栏显示名：**作品集建站**），版本 **v1.13.1**。
+个人作品网站搭建流程技能包（WorkBuddy 技能栏显示名：**作品集建站**），版本 **v1.14.0**。
 
 ## 目录结构（按类分好，不要混放）
 
@@ -104,3 +104,8 @@
 ## v1.13.1 新增口径
 
 - **首屏窄屏排印**：中文 `word-break:keep-all` 防断词腰斩，英文短语用 `.nw` 成组在「·」处换行，≤760px 单独收紧 eyebrow / en / claim / sub / tags；360 / 390 / 430 三档以 `Range.getClientRects()` 验证行数。`references/playbook.md` 新增 §12.11，`SKILL.md` 新增 2 条 Gotcha（含预览缓存旧版误判）。
+
+## v1.14.0 新增口径
+
+- **宽屏边距纯弹性化（修订 §11.5）**：`max-width:1440px + clamp(22px,3.6vw,60px)` 会让 padding 与居中留白二次叠加，1440px 窗口边距 52px、1907px 跳到 294px。改为 `max-width:2400px;margin:0 auto;padding:0 clamp(22px,4vw,96px)`，边距只随视口单调增长（390→22 / 1440→58 / 1907→76 / 2560→176），行宽继续由局部 `max-width` 约束；七处容器左边界实测全等、无横向溢出。
+- **主张句整句纯白粗体**：`.claim` 统一 `#fff` + `font-weight:650`，删除灰色 `span`；`text-shadow` 保留。`references/playbook.md §11.5、§12.10`、`references/design-benchmarks.md §1` 与 `SKILL.md` Gotcha 同步修订。

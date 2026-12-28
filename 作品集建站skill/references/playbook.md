@@ -242,18 +242,20 @@
 - **验收方法**：用浏览器自动化以 60ms 间隔连续采样 30+ 帧胶囊 `getBoundingClientRect().x` 与 `.on` 项，验证每次点击的 active 翻转次数为 0、胶囊单次平滑抵达后稳定；再单向滚动全页，切换次数应等于章节数。
 - **页眉品牌位**：飞书第 1.1 节「首页 Home」列「你的名字 / 品牌名」二选一，示例结构为 `LULU AI STUDIO` + `AI视觉创作者 / AI影视导演 / 品牌视觉内容创作者` + 一句定位句。调研显示个人导演站（Itay Shay、Benny Wang®、László Gaál、Erik Luo）多用真名，厂牌型站（APOSTLE®、NextFrame AI Studio、AEM、Secret Level）用厂牌名。**站名须由用户确认，不得默认用个人姓名，也不得连续凭空造名**：给出真实命名结构对照后请用户定名或给参照，再把姓名移至关于区与页脚。
 
-### 11.5 容器弹性居中与全站左边界对齐（v1.12.0）
+### 11.5 容器弹性居中与全站左边界对齐（v1.12.0；v1.14.0 修订边距算法）
 
 用户说「固定太死板，看着舒服就行」时，选**弹性居中 + 全站严格对齐**，不要页眉贴边固定：
 
 ```css
-.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(22px,3.6vw,60px)}
+/* v1.14.0：边距只由视口决定，单调增长，不再与居中留白叠加 */
+.wrap{max-width:2400px;margin:0 auto;padding:0 clamp(22px,4vw,96px)}
 .hero{display:flex;flex-direction:column;justify-content:flex-end;touch-action:pan-y}
 .hero > .wrap:not(.hero-foot){position:relative;z-index:2;flex:none;width:100%}
 ```
 
 - **为什么排除 `.hero-foot`**：`.hero-foot.wrap` 同为 `.hero` 直接子元素，若写 `.hero .wrap` 会同时命中它，把 `position:absolute` 覆盖为 `relative`（特异性 0,2,0 > 0,1,0），并把底部条挤进 flex 流；同时 flex 行布局下普通 `.hero .wrap` 的 `width:100%` 会被压成父宽一半，造成首屏与全站左边界错位 80–314px。改用 `flex-direction:column` + `flex:none;width:100%` 后，交叉轴的 `margin:0 auto` 使容器在超宽屏正确居中。
-- **弹性边距**：`clamp(22px,3.6vw,60px)` 在 575px 为 22px、1440px 约 52px、1907px 封顶 60px；容器上限 1440px，超宽屏两侧留白随窗口增长但不会过空，也不锁死边距。阅读行宽仍由 `max-width` 局部约束（claim 760px、about-copy 520px、sec-note 430px）。
+- **为什么 v1.14.0 改掉 `max-width:1440px + clamp(…,60px)`**：那是「padding + 居中留白」二次叠加——1440px 窗口边距 52px，1907px 跳到 294px（3.6% → 15.4%），宽屏上内容缩在中间、两侧发空，被用户判「边距还是没做好」。改为上限 2400px + `clamp(22px,4vw,96px)` 后，边距随视口单调增长：390→22、575→23、1440→58、1907→76、2560→176（6.9%）；1920 级屏幕内容铺开约占 92%，仍由 `margin:0 auto` 居中兜底到 2400px 以上。
+- **阅读行宽靠局部上限**：整页不再定宽，长文行宽由 `max-width` 局部约束（claim 760px、about-copy 520px、statement 920px、sec-note 430px、hook 440px），不要用整页窄容器换取可读性。
 - **验收**：在 390 / 575 / 1440 / 1907 四档宽度用自动化读取 `header .wrap`、`.hero > .wrap:not(.hero-foot)`、`.hero-foot.wrap`、`#work .wrap`、`#about .wrap`、`footer .wrap` 的 `x + paddingLeft`，要求全部相等；`.hero-foot` 须为 `position:absolute` 且贴在首屏底部；`scrollWidth > innerWidth` 为 false。
 
 ### 11.6 导航 CTA 指向与邮件兜底（v1.13.0）
@@ -392,7 +394,7 @@
 2. **动宾搭配要通**：「把故事拍成影像」「把品牌故事拍成片子」属于杂糅；直接用「拍片 / 讲故事 / 讲卖点」这类自然搭配。
 3. **不窄化定位**：「品牌故事」只覆盖广告线，与漫剧、剧情短片、带货不匹配；主张句须能同时盖住 AIGC 叙事、商业广告 / TVC 与带货转化三条线，或至少不排斥其中任何一条。
 4. **少翻译腔**：「有人味」「有温度」易显得刻意，用「人来讲故事」这种动作化表达传达同一含义。
-5. **双色强调的对比度**：白色主句给高对比、灰色副句不得压在最关键的差异化词上；亮背景素材（海边、白天、雪景）下灰色副句至少 `#bfc9d6`，并给 `.claim` 加 `text-shadow:0 2px 24px rgba(0,0,0,.45)`，必要时加强对应素材的左侧遮罩。交付前必须在每一版首屏素材上实拍主张句核对可读性。
+5. **整句纯白粗体优先（v1.14.0 用户偏好）**：`.claim` 默认整句 `#fff` + `font-weight:600–650`，不拆灰色 span；用户说「AI 出画面也改成粗白字」时删掉 `.claim span` 规则即可。若保留双色强调，灰色副句不得已压在最关键的差异化词上，亮背景素材下不低于 `#bfc9d6`。无论哪种，都保留 `text-shadow:0 2px 24px rgba(0,0,0,.45)` 并在每一版首屏素材上实拍核对。
 6. **交付话术**：改文案时给出主推 1 条 + 备选 2–3 条并说明各自取舍（如保留「人味」的最小改动版「用 AI 拍片，讲有人味的故事。」），主推落地后告知备选可一行替换。
 
 ### 12.11 首屏窄屏排印（v1.13.1）
