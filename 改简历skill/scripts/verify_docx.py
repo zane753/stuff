@@ -101,9 +101,11 @@ def main():
     missing_must = [k for k in must_terms if k not in text]
     must_hit = len(must_terms) - len(missing_must)
     match_ratio = round(must_hit / len(must_terms) * 100, 1) if must_terms else None
+    # 自己的简历（--tier T2）不得出现 T0 授权词：对标 T0 必须降一档改写（SKILL.md 表 12）
+    t0_leak = [k for k in T_TERMS["T0"] if k in text] if args.tier == "T2" else []
     ok = (not blocking_missing and not found_forbidden and not ai_label_hits
           and not unlabeled and not not_four and not abstract_label
-          and not missing_sections and not missing_must)
+          and not missing_sections and not missing_must and not t0_leak)
     result = {
         "docx": args.docx,
         "tier": args.tier,
@@ -111,6 +113,7 @@ def main():
         "missing_by_tier": missing_by_tier,
         "t0_gap_hint": missing_by_tier.get("T0", []),
         "missing_main_terms": blocking_missing,
+        "t0_leak_in_self_resume": t0_leak,
         "forbidden_hits": found_forbidden,
         "ai_standalone_label_hits": ai_label_hits,
         "entry_count": len(entries),
@@ -132,6 +135,8 @@ def main():
         for t in tiers:
             print(f"  {t} 缺失:", missing_by_tier[t] or "无")
         print("主体词缺失:", blocking_missing or "无")
+        if args.tier == "T2":
+            print("自己的简历 T0 授权词泄漏:", t0_leak or "无")
         print("禁用词命中:", found_forbidden or "无")
         print("AI 独立能力标签命中:", ai_label_hits or "无")
         print("四块结构缺失:", missing_sections or "无")
