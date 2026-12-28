@@ -394,3 +394,11 @@
 4. **少翻译腔**：「有人味」「有温度」易显得刻意，用「人来讲故事」这种动作化表达传达同一含义。
 5. **双色强调的对比度**：白色主句给高对比、灰色副句不得压在最关键的差异化词上；亮背景素材（海边、白天、雪景）下灰色副句至少 `#bfc9d6`，并给 `.claim` 加 `text-shadow:0 2px 24px rgba(0,0,0,.45)`，必要时加强对应素材的左侧遮罩。交付前必须在每一版首屏素材上实拍主张句核对可读性。
 6. **交付话术**：改文案时给出主推 1 条 + 备选 2–3 条并说明各自取舍（如保留「人味」的最小改动版「用 AI 拍片，讲有人味的故事。」），主推落地后告知备选可一行替换。
+
+### 12.11 首屏窄屏排印（v1.13.1）
+
+1. **中文不腰斩**：`.hero h1, .hero .claim, .hero .sub, .hero .eyebrow{word-break:keep-all}`——只允许在标点与 ` / `、` · ` 等分隔符处换行，禁止「剧情与口 / 播带货」「人味的影 / 像。」式断词。
+2. **英文短语成组**：副标拆成 `<span class="nw">CHEN JUNYUAN ·</span> <span class="nw">AI FILM &amp; COMMERCIAL CONTENT</span>`，`.nw{white-space:nowrap}`，换行只发生在「·」之后，不把 `&` 甩到行首。
+3. **≤760px 单独收紧**：`.hero .eyebrow{font-size:10px;letter-spacing:.2em}`、`.hero .en{font-size:10.5px;letter-spacing:.26em;line-height:1.9}`、`.hero .claim{font-size:20px;line-height:1.5}`、`.hero .sub{font-size:13px;letter-spacing:.03em;line-height:1.9}`、`.hero .tags{gap:8px}`、`.hero .tag{font-size:11.5px;padding:6px 12px}`。
+4. **验收**：360 / 390 / 430 三档用 `Range.getClientRects()` 去重统计行数——eyebrow 1 行、claim 1 行、sub 1 行、en 在 390 为 2 行且断在「·」；`scrollWidth <= innerWidth`；每档实拍截图核对。
+5. **预览刷新**：文件改动后右侧预览可能仍显示旧版。重新 present 一次并提示用户刷新，核对磁盘内容与 mtime；用户贴回旧版截图时先确认是不是缓存问题，再谈改动本身。
