@@ -404,3 +404,15 @@
 3. **≤760px 单独收紧**：`.hero .eyebrow{font-size:10px;letter-spacing:.2em}`、`.hero .en{font-size:10.5px;letter-spacing:.26em;line-height:1.9}`、`.hero .claim{font-size:20px;line-height:1.5}`、`.hero .sub{font-size:13px;letter-spacing:.03em;line-height:1.9}`、`.hero .tags{gap:8px}`、`.hero .tag{font-size:11.5px;padding:6px 12px}`。
 4. **验收**：360 / 390 / 430 三档用 `Range.getClientRects()` 去重统计行数——eyebrow 1 行、claim 1 行、sub 1 行、en 在 390 为 2 行且断在「·」；`scrollWidth <= innerWidth`；每档实拍截图核对。
 5. **预览刷新**：文件改动后右侧预览可能仍显示旧版。重新 present 一次并提示用户刷新，核对磁盘内容与 mtime；用户贴回旧版截图时先确认是不是缓存问题，再谈改动本身。
+
+### 12.12 写实素材转 2.5D / 2D 画风：两段式提示词法（v1.15.0）
+
+用户要求把写实动态素材（如本机壁纸里的海边露台）「转画风成 2.5D 或 2D，精致一点」时，不要直接拿写实视频喂视频模型做文生视频——构图与物件会漂移、逐帧闪烁。走两段式：
+
+1. **第一段 · 关键帧重绘（图生图）**：参考图 = 写实首帧/poster，denoise 0.45–0.55（先保构图，仍偏照片再提到 0.60–0.65），16:9 2K，固定 seed。提示词按五段结构写：① `Restyle this exact scene into …` 点明目标画风；② 用一句话逐个点名场景物件锁构图（凉棚藤蔓、吊篮、石墙、吧台咖啡机、圆桌椅、条纹坐垫长椅、白毛巾凳、陶盆向日葵、木甲板、礁石、小木船、浅绿到钴蓝海面、远岛、积云）；③ 画风渲染词（线稿/色块/光影/材质）；④ 左侧 1/3 与左下保持安静略深，给白色标题留压字区；⑤ `16:9 … No text, no letters, no watermark, no logo, no UI, no frame.` 负面词排除 `photorealistic, 3D render, coarse black outline, flat vector, text, extra objects, altered layout, people`。
+   - **2.5D 画风词**：`refined 2.5D anime film still / high-budget animated feature background art / semi-realistic cel shading / delicate thin colored lineart (not thick black outlines) / cel-shaded color blocks over soft painterly gradients / luminous translucent water with crisp specular highlights / volumetric sunlight / bloom and soft rim light / three clear depth planes for 2.5D parallax / subtle film grain`。
+   - **2D 画风词**：`refined 2D hand-drawn cel-animation background / flat matte color blocks / clean ink lineart in dark warm brown or deep indigo (never pure black) / two-to-three-tone cel shading / simplified elegant foliage and cloud shapes / minimal soft gradients / gouache paper texture / warm nostalgic daylight`。
+2. **第二段 · 视频**（二选一）：
+   - **A 图生视频**（首选）：first_frame = 重绘关键帧；提示词只写「运动」不写「换画风」——`Static locked-off camera` + 逐项微动（水波与木船轻晃、三角梅与藤叶微风、云极慢漂移、甲板叶影晃动、水光闪烁）+ `No camera movement, no zoom, no cut, no new objects, no people, no morphing, no flicker, no text` + 5–10 秒无缝循环。
+   - **B 参考视频转绘**：reference_videos = 原视频（给运动），reference_images = 重绘关键帧（给画风）；提示词 = `Restyle every frame of video 1 into the [style] style of image 1. Keep the camera motion, timing, wave rhythm, foliage sway of video 1 unchanged; lock composition and object layout to image 1; no flicker, no texture swimming, no style drift`。
+3. **落地检查**：导出 1920×1080 / 25fps / 10s 静音 H.264（2–3MB）+ 首帧 poster；新画风更亮更饱和，需重测左侧遮罩与白色标题对比度（≥4.5:1）；2.5D 更贴「AI 影视/漫剧」身份建议首选，2D 更平更清新作备选；素材源自订阅壁纸时仅本地演示、不宣称原创。
