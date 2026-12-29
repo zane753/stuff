@@ -268,6 +268,22 @@
 - **邮件兜底**：联系区邮箱下方加「复制邮箱」胶囊按钮：优先 `navigator.clipboard.writeText`，失败时降级为隐藏 `textarea` + `document.execCommand('copy')`，成功后按钮反色并显示「已复制 邮箱」1.8s 后复原。
 - **验收**：点击首屏「联系合作」与页眉「合作洽谈」均滚动至 `#contact`（`location.hash === '#contact'`、无新开页面 / 空白页）；点击「复制邮箱」按钮文案变为「已复制 …」；桌面与移动端均无横向溢出、无 JS 报错。
 
+### 11.7 访客可见演示免责清理与胶囊可点性区分（v1.19.0）
+
+1. **正式站不得出现 demo 免责字样**：用户看到「（版式演示：封面、标题与数据取自新片场编辑推荐，非本人作品。）」会直接判「这个肯定不能写出来」。凡 `版式演示`、`DEMO`、`非本人作品`、`演示数据`、`上线时替换`、`编辑推荐`、`在新片场查看 ↗`（指向他人作品页）等面向访客的字样，一律从页面移除，涉及五处：
+   - 作品区 `.sec-note`：只留「按类型组织代表项目：先看主推，再按类别筛选。」；
+   - 页脚 `.note`：整块删除，只留版权署名；
+   - 主推 `.fi-meta` 的「来源 新片场 · 编辑推荐」行与指向他人作品页的外链按钮：删除，保留「观看作品」弹窗；
+   - 弹窗简介：改为中性的项目背景 / 创作目标 / 职责分工模板句；
+   - 弹窗 `.mfoot`：删除「演示数据 · 上线时替换为本人作品与简介」与第三方外链按钮。
+   - 指向**本人**新片场主页（`u16325660`）的链接可保留。
+2. **诚实边界不靠页面免责维持**：素材归属与第三方来源记录在内部文档（`网站结构文档.md`、数据文件 `works-demo.js`）即可；交付时必须口头明确提醒「当前封面、标题与数据仍是第三方演示素材，正式对外发布前替换为本人真实作品」，但不要把免责文案印在访客页面上。
+3. **胶囊可点性区分**：
+   - 可点筛选 `.filter`：`border:1px solid var(--line)`、`cursor:pointer`、hover 提亮 `border-color:rgba(255,255,255,.48)` + `background:rgba(255,255,255,.07)`、`:active{transform:scale(.97)}`、`:focus-visible{outline:2px solid var(--ink);outline-offset:2px}`、选中 `.on` 反白；
+   - 静态首屏标签 `.tag`：`color:#c8ccd6; border:1px solid transparent; background:rgba(255,255,255,.055); cursor:default; user-select:none`（保留胶囊形但无按钮感）；
+   - 静态信息标注 `.chip`：`border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.04); cursor:default`，`.chip.hot` 保留红色强调。
+4. **验收**：`document.body.innerText` 不含上述免责关键词；点击任一 `.filter` 卡片数随之变化且 `.filter.on` 正确；弹窗可打开与关闭；`cursor` 在 `.tag/.chip` 为 `default`、在 `.filter` 为 `pointer`；390 与 1440 无横向溢出、无 JS 报错。
+
 ---
 
 ## 12. 首屏主视觉规范（v1.4.0）
