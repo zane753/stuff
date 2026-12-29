@@ -427,3 +427,18 @@
 4. **输入约束（避免白跑）**：首帧文件须 < 5,242,880 字节；2K PNG 先用 `ffmpeg -vf scale=1920:1080:flags=lanczos -q:v 2` 转 16:9 JPEG（约 0.5MB）。不支持的音频参数（如 Flash 的 `generate_audio`）直接省略，不要传；`first_frame` 与 `reference_*` 不可混用。
 5. **四步验收**：① `ffprobe` 核对分辨率/帧率/时长/体积；② `ffmpeg -vf "select='eq(n,0)+eq(n,mid)+eq(n,last)',scale=960:-2,tile=3x1"` 抽首中尾三帧拼图，目检构图、物件、线稿、闪烁（注意末帧索引为 `nb_frames-1`，别越界）；③ 用 PIL+numpy 算首末帧 MAE（24–255 尺度下 < 10 说明循环接缝风险低）；④ 在真实 `index.html` 中临时替换 `<video src>` 并截图桌面 1440 与移动 390，核对白色标题/主张句在左侧遮罩上的可读性，不改动磁盘正式素材。
 6. **落地决策**：试片通过后，或零额外成本放大至 1080P/25fps 并做首尾 0.3s 交叉淡化直接替换（锐度略降、循环周期短），或选支持 `last_frame` 的模型出 5 秒 1080P 正式版（首末帧同图锁循环）。素材源自订阅壁纸时仅本地演示、不宣称原创。
+
+### 12.14 10 秒完全体：首尾帧锁循环与上线压制（v1.17.0）
+
+3 秒平价试片验收通过后，用户确认「直接走 10 秒完全体」时按以下执行：
+
+1. **模型选择**：不传 `model` 时自动匹配的首个首尾帧模型（如 MiniMax H3）仅支持 768P / 2K，要求 1080P 且与 Kling Flash 试片同代画风时显式指定 `kling-video-v4`（支持 `first_frame` + `last_frame`、1080P、3–30s）；`kling-video-v4.5-preview` 同为备选。
+2. **锁循环**：`first_frame` 与 `last_frame` 传**同一张** 1920×1080 关键帧 JPEG（<5MB），提示词在试片版基础上把结尾改为 `smooth seamless loop returning to the exact starting composition, 10 seconds`。实测首末帧 MAE 由「仅首帧 3 秒」的 6.92/255 降至 2.78/255（p95 9.0），循环点几乎不可见。
+3. **验收**：`ffprobe` 核对 1920×1080 / 24fps / 241 帧 / 10.04s；首中尾三帧拼图目检构图、物件与线稿稳定；首末帧 MAE < 5 视为循环合格。
+4. **上线压制**：Kling 4.0 输出带 AAC 音轨且约 16.7MB，必须剥离并统一为站内规格：
+   ```bash
+   ffmpeg -y -i seaside-25d-10s.mp4 -an -vf "fps=25,scale=1920:1080:flags=lanczos"      -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart demos/assets/hero/seaside.mp4
+   ```
+   首帧导出 `seaside-poster.jpg`（`-q:v 3`，约 190KB）。替换前把原写实素材备份至 `research/style-tests/*-photo-orig.*`。成品约 2.2MB / 1920×1080 / 25fps / 10.04s / 251 帧 / 无音轨。
+5. **站点回归**：`?hero=seaside` 与默认随机均验证 `readyState=4`、视频正常播放（`currentTime` 递增）、桌面 1440 与移动 390 无横向溢出、无 JS 报错、白字主张句在左侧遮罩上清晰可读、圆点与滑动切换正常。
+6. **风格一致性提醒**：若首屏保留另一版写实素材（如雨夜栈道），上线 2.5D 后两版风格差异明显，须主动向用户指出并询问是否统一转 2.5D，不得擅自替换另一版。
