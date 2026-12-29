@@ -284,6 +284,18 @@
    - 静态信息标注 `.chip`：`border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.04); cursor:default`，`.chip.hot` 保留红色强调。
 4. **验收**：`document.body.innerText` 不含上述免责关键词；点击任一 `.filter` 卡片数随之变化且 `.filter.on` 正确；弹窗可打开与关闭；`cursor` 在 `.tag/.chip` 为 `default`、在 `.filter` 为 `pointer`；390 与 1440 无横向溢出、无 JS 报错。
 
+### 11.8 作品区章节副注：不写操作引导语（v1.20.0）
+
+用户看到「按类型组织代表项目：先看主推，再按类别筛选。」会判「感觉也没什么必要」，问「这个地方一般写什么还是删掉，飞书或者对标网站上的人怎么做的」。核查口径：
+
+1. **飞书教学资料的口径**：Work 区只写「集中展示你的代表项目和案例，让别人快速看到你的能力」，列作品应含的字段（项目封面、项目名称、项目类型、简短介绍、视频/图片展示、项目亮点），开发总提示词明确「不要添加无关内容」——**没有任何操作引导语或筛选说明**。
+2. **对标网站三种常见做法**：
+   - **留空（最常见）**：苹果 tile 只放一句大标题 + 一行副标 + CTA；Oliver Bernotat、Arrad、Tao Tajima、Benny Wang 的 Work 区都是编号标题 + 作品本体，无任何「怎么浏览」小字；
+   - **定性/范围短注**：Itay Shay 用 `Concept work. / CAPABILITY SHOWCASE UNCOMMISSIONED` 说明「这批是什么」，Erik Luo 用 `V1 Films & Music Videos` 标明视图维度，László Gaál 用 `01 Concept & Story Direction` 列服务——说明的是作品性质，不是操作路径；
+   - **仅非直觉交互才给动作提示**：bozzx 的 `Drag the light across the frame.` 之所以成立，是因为「拖光对比」不看提示猜不到；分类筛选胶囊自身已自明，无需同类提示。
+3. **落地规则**：作品区 `.sec-head` 默认只保留 `.sec-num`（`01 / SELECTED WORK`）与 `<h2>精选作品</h2>`，删掉右侧 `.sec-note` 整块（`.sec-note` 样式保留给关于区等确有内容的位置）；保持 `display:flex;align-items:flex-end;justify-content:space-between` 不变，单子元素时仍左对齐、边距与全站七处容器一致。若视觉上确实需要右侧平衡，只可写极短的范围/定性注（如「代表项目 · 按类型归档」或「2024—2026」），**禁止**出现「先看…再…」「点击筛选」「按以下方式浏览」等说明书句式。
+4. **验收**：`document.body.innerText` 不含「先看主推」「按类别筛选」；作品区标题左边界与页眉、首屏、关于、页脚全部相等；390 / 575 / 1440 / 1907 无横向溢出，筛选胶囊与主推弹窗回归正常。
+
 ---
 
 ## 12. 首屏主视觉规范（v1.4.0）
