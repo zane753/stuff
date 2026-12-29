@@ -281,7 +281,7 @@
 3. **胶囊可点性区分**：
    - 可点筛选 `.filter`：`border:1px solid var(--line)`、`cursor:pointer`、hover 提亮 `border-color:rgba(255,255,255,.48)` + `background:rgba(255,255,255,.07)`、`:active{transform:scale(.97)}`、`:focus-visible{outline:2px solid var(--ink);outline-offset:2px}`、选中 `.on` 反白；
    - 静态首屏标签 `.tag`：`color:#c8ccd6; border:1px solid transparent; background:rgba(255,255,255,.055); cursor:default; user-select:none`（保留胶囊形但无按钮感）；
-   - 静态信息标注 `.chip`：`border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.04); cursor:default`，`.chip.hot` 保留红色强调。
+   - 静态信息标注 `.chip`：**不得再用胶囊形态**（描边 + 圆角 + 底色即使 `cursor:default` 仍被判「不能点」），改为纯文本元数据行 + 状态红点，见 §11.9；
 4. **验收**：`document.body.innerText` 不含上述免责关键词；点击任一 `.filter` 卡片数随之变化且 `.filter.on` 正确；弹窗可打开与关闭；`cursor` 在 `.tag/.chip` 为 `default`、在 `.filter` 为 `pointer`；390 与 1440 无横向溢出、无 JS 报错。
 
 ### 11.8 作品区章节副注：不写操作引导语（v1.20.0）
@@ -295,6 +295,30 @@
    - **仅非直觉交互才给动作提示**：bozzx 的 `Drag the light across the frame.` 之所以成立，是因为「拖光对比」不看提示猜不到；分类筛选胶囊自身已自明，无需同类提示。
 3. **落地规则**：作品区 `.sec-head` 默认只保留 `.sec-num`（`01 / SELECTED WORK`）与 `<h2>精选作品</h2>`，删掉右侧 `.sec-note` 整块（`.sec-note` 样式保留给关于区等确有内容的位置）；保持 `display:flex;align-items:flex-end;justify-content:space-between` 不变，单子元素时仍左对齐、边距与全站七处容器一致。若视觉上确实需要右侧平衡，只可写极短的范围/定性注（如「代表项目 · 按类型归档」或「2024—2026」），**禁止**出现「先看…再…」「点击筛选」「按以下方式浏览」等说明书句式。
 4. **验收**：`document.body.innerText` 不含「先看主推」「按类别筛选」；作品区标题左边界与页眉、首屏、关于、页脚全部相等；390 / 575 / 1440 / 1907 无横向溢出，筛选胶囊与主推弹窗回归正常。
+
+### 11.9 静态信息彻底去胶囊化（v1.21.0）
+
+v1.19.0 只把静态 `.tag/.chip` 的 `cursor` 改为 `default`、保留淡描边胶囊，用户看到主推信息行的三个胶囊仍反馈「下面的胶囊也不能点」。结论：**可点性区分不能只靠光标，形态本身必须分层**——全站只允许真正可点的 `.filter` 使用圆角胶囊，其余信息一律纯文本。
+
+1. **主推信息行改造**：`.fi-kicker` 由三个 `.chip` 胶囊改为「状态标记 + 类型文本」：
+   ```html
+   <div class="fi-kicker">
+     <span class="chip hot">FEATURED</span>
+     <span class="fi-type">剧情短片<i>/</i>AIGC · AI 动画</span>
+   </div>
+   ```
+   ```css
+   .fi-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+   .chip{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--muted);cursor:default;user-select:none}
+   .chip.hot{color:#ff6b62}
+   .chip.hot::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff453a;box-shadow:0 0 10px rgba(255,69,58,.55)}
+   .fi-type{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+   .fi-type i{font-style:normal;opacity:.45;margin:0 6px}
+   ```
+   即：去掉 `.chip` 的 `border`、`background`、`border-radius:999px`、`padding`，用 6px 红点 + 大写字距小字承担「本期主推」语义，类型用斜杠分隔的浅灰小字；`.chip` 在弹窗 `.mtitle` 中沿用同一纯文本样式（`display:inline-flex;margin-bottom:10px`），不回填 `background:rgba(0,0,0,.4)`。
+2. **为什么不做成可点**：主推行的 `FEATURED` 是状态、`AIGC · AI 动画` 是描述，没有对应的筛选维度；只有 `剧情短片` 恰好等于一个分类，若单独做成按钮会造成同一行「能点/不能点」混杂，反而加重误点。分类入口已由下方 `.filters` 统一承担，此处不重复。
+3. **保留的胶囊语义**：真正可点 `.filter`（圆角描边 + hover + `:active` + `:focus-visible`）；封面角标 `.fc-badge`、卡片分类 `.card .cat` 属于画面内标签而非按钮队列，可保留各自形态；首屏 `.tag` 保留无描边淡胶囊作为业务线标签。
+4. **验收**：主推信息行不存在 `border-radius:999px` 或可点光标的元素；`cursor:pointer` 只出现在 `.filter`、按钮与链接上；390 / 1440 主推行不换行溢出、弹窗 `.mtitle` 红点与文字清晰；筛选与弹窗开关回归正常。
 
 ---
 
