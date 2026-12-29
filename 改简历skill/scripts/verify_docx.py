@@ -3,10 +3,12 @@
 每条经历的能力模型为纯四字真言（【四字】〔硬实力｜所属大类｜T档〕／〔软实力｜所属大类〕）、
 无抽象能力名冒充能力模型、无 AI 独立标签、无经历段公式与禁用词、
 二次转义检查；可选用 --category-map 把第 2 步一手 JD 版表 6 导出的
-「四字真言→所属大类」逐条比对，防止按词面猜类。
+「四字真言→所属大类」逐条比对，防止按词面猜类；可选用 --target-ats
+做第二层命中校验（三段实习经历合起来须覆盖中实习目标岗位 ATS 要求的
+全部硬／软实力大类）。
 
 用法：
-    python verify_docx.py <docx路径> [--tier T1] [--must "关键词1,关键词2"] [--category-map 映射.json] [--json]
+    python verify_docx.py <docx路径> [--tier T1] [--must "关键词1,关键词2"] [--category-map 映射.json] [--target-ats 目标岗位ATS.json] [--json]
 
 --tier 取值：
     T0   只报 T0 顶配词（最高位标尺/差距清单用，不要求全命中，仅作提示）
@@ -78,6 +80,9 @@ def main():
     ap.add_argument("--must", default="", help="第 2 步机筛「必须」关键词，逗号分隔")
     ap.add_argument("--category-map", default="",
                     help="第 2 步一手 JD 版表 6 导出的 JSON：{四字真言: 所属大类}，逐条比对")
+    ap.add_argument("--target-ats", default="",
+                    help='中实习目标岗位 ATS JSON：{"hard": [...], "soft": [...]}；'
+                         '三段实习经历合起来须覆盖其中全部大类（第二层命中）')
     ap.add_argument("--json", action="store_true", help="以 JSON 输出")
     args = ap.parse_args()
 
@@ -100,6 +105,12 @@ def main():
     hard_missing_tier = []
     soft_with_tier = []
     entry_pairs = []  # (四字真言, 所属大类)
+    # 第二层只统计「实习经历」段内的三段经历（软硬大类覆盖）
+    i_start = text.find("实习经历")
+    i_end = text.find("校园经历", i_start + 1) if i_start >= 0 else -1
+    intern_text = text[i_start:i_end] if i_start >= 0 and i_end > i_start else text
+    intern_hard = set()
+    intern_soft = set()
     for m in entries:
         body = m.group(5)
         if not body:
@@ -108,6 +119,8 @@ def main():
         cat = parts[0]
         if cat in ("硬实力", "软实力") and len(parts) >= 2 and parts[1]:
             entry_pairs.append((m.group(3), parts[1]))
+            if m.start() >= i_start and (i_end < 0 or m.end() <= i_end):
+                (intern_hard if cat == "硬实力" else intern_soft).add(parts[1])
         if cat == "硬实力":
             category_counts["硬实力"] += 1
             if len(parts) < 2 or not parts[1]:
@@ -140,6 +153,16 @@ def main():
         if lab in category_map and category_map[lab] != cat
     ]
 
+    # 第二层：三段实习经历合起来对中实习目标岗位 ATS 的覆盖度
+    target_ats = {}
+    missing_target_hard = []
+    missing_target_soft = []
+    if args.target_ats:
+        with open(args.target_ats, encoding="utf-8") as f:
+            target_ats = json.load(f)
+        missing_target_hard = [k for k in target_ats.get("hard", []) if k not in intern_hard]
+        missing_target_soft = [k for k in target_ats.get("soft", []) if k not in intern_soft]
+
     missing_sections = [s for s in SECTIONS if s not in text]
     must_terms = [k.strip() for k in args.must.split(",") if k.strip()]
     missing_must = [k for k in must_terms if k not in text]
@@ -154,6 +177,7 @@ def main():
           and not unlabeled and not not_four and not invalid_category
           and not missing_category and not hard_missing_tier and not soft_with_tier
           and not t0_tagged and not category_mismatch
+          and not missing_target_hard and not missing_target_soft
           and not missing_sections and not missing_must and not t0_leak)
     result = {
         "docx": args.docx,
@@ -175,6 +199,10 @@ def main():
         "tier_counts_on_hard": tier_counts,
         "t0_tagged_in_self_resume": t0_tagged,
         "category_map_mismatch": category_mismatch,
+        "target_ats_hard_covered": sorted(intern_hard),
+        "target_ats_soft_covered": sorted(intern_soft),
+        "missing_target_ats_hard": missing_target_hard,
+        "missing_target_ats_soft": missing_target_soft,
         "category_counts": category_counts,
         "missing_sections": missing_sections,
         "must_hit": must_hit,
@@ -199,6 +227,10 @@ def main():
         print("软硬大类计数:", category_counts, "| 缺所属大类:", missing_category or "无")
         if category_map:
             print(f"大类与表6映射不一致（对照 {len(category_map)} 词）:", category_mismatch or "无")
+        if target_ats:
+            print(f"第二层·目标岗位ATS（三段实习合起来）: 硬 {len(target_ats.get('hard', [])) - len(missing_target_hard)}/{len(target_ats.get('hard', []))}、"
+                  f"软 {len(target_ats.get('soft', [])) - len(missing_target_soft)}/{len(target_ats.get('soft', []))} | "
+                  f"缺硬: {missing_target_hard or '无'} | 缺软: {missing_target_soft or '无'}")
         print("硬实力 T 档分布:", tier_counts, "| 硬实力缺 T 档:", hard_missing_tier or "无",
               "| 软实力误标 T 档:", soft_with_tier or "无")
         if args.tier == "T2":
