@@ -1,6 +1,6 @@
 # 作品集建站skill
 
-个人作品网站搭建流程技能包（WorkBuddy 技能栏显示名：**作品集建站**），版本 **v1.17.0**。
+个人作品网站搭建流程技能包（WorkBuddy 技能栏显示名：**作品集建站**），版本 **v1.18.0**。
 
 ## 目录结构（按类分好，不要混放）
 
@@ -121,3 +121,7 @@
 ## v1.17.0 新增口径
 
 - **10 秒完全体锁循环与上线压制**：`first_frame` + `last_frame` 同图锁循环（首末帧 MAE 6.92→2.78），显式指定 `kling-video-v4` 以保证 1080P 与试片同代画风（自动匹配模型可能仅支持 768P/2K）；生成件须 `-an` 剥离音轨并以 `fps=25,scale=1920:1080,libx264,crf 25,+faststart` 压至约 2.2MB，同步更新 poster 并备份原素材。`references/playbook.md` 新增 §12.14，`SKILL.md` 新增 Gotcha。
+
+## v1.18.0 新增口径
+
+- **首屏画风统一与业务线去重**：多版画风不统一时收敛为单版 2.5D，切屏控件 `display:none` 隐藏但保留 DOM 与 JS 框架以便后续恢复；`.sub` 改为交付流程定位句、`.tags` 承载五项业务线，关于区「擅长方向」同步；≤760px `.hero .tags{max-width:300px}` 形成 3+2 平衡排布。`references/playbook.md` 新增 §12.15，`SKILL.md` 新增 Gotcha。
