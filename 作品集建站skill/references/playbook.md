@@ -416,3 +416,14 @@
    - **A 图生视频**（首选）：first_frame = 重绘关键帧；提示词只写「运动」不写「换画风」——`Static locked-off camera` + 逐项微动（水波与木船轻晃、三角梅与藤叶微风、云极慢漂移、甲板叶影晃动、水光闪烁）+ `No camera movement, no zoom, no cut, no new objects, no people, no morphing, no flicker, no text` + 5–10 秒无缝循环。
    - **B 参考视频转绘**：reference_videos = 原视频（给运动），reference_images = 重绘关键帧（给画风）；提示词 = `Restyle every frame of video 1 into the [style] style of image 1. Keep the camera motion, timing, wave rhythm, foliage sway of video 1 unchanged; lock composition and object layout to image 1; no flicker, no texture swimming, no style drift`。
 3. **落地检查**：导出 1920×1080 / 25fps / 10s 静音 H.264（2–3MB）+ 首帧 poster；新画风更亮更饱和，需重测左侧遮罩与白色标题对比度（≥4.5:1）；2.5D 更贴「AI 影视/漫剧」身份建议首选，2D 更平更清新作备选；素材源自订阅壁纸时仅本地演示、不宣称原创。
+
+### 12.13 平价模型 3 秒试片验收法（v1.16.0）
+
+用户担心「视频网站没登起来 / 逐帧替换太难 / 样片太亏」时，按以下口径与流程执行：
+
+1. **先否掉两条错路**：① 逐帧替换——10s×25fps=250 帧，逐帧重绘约 1250–2500 积分且帧间一致性不可控；② 5 秒样片拼接成 10 秒——接缝有波浪相位、船摆角度、叶影分布跳变，叠加首屏 `loop` 循环点共 2 个断点。
+2. **成本对照（向用户明示）**：平价模型 3 秒试片约 20–50 积分；5 秒直接落地约 50–100；10 秒单段直出约 100–200；「样片 + 重做 10 秒」约 150–300（最不划算）。固定机位近静态背景（海浪、轻晃、云极慢漂移）在 `loop` 下 5 秒与 10 秒观感几乎无差，**5 秒可直接当正式素材**，不必把样片当沉没成本。
+3. **试片执行**：选轻量平价模型（如 `kling-video-v4-flash`），`first_frame` = 重绘关键帧，3 秒 / 720P，提示词只写 `Static locked-off camera` + 逐项微动 + 锁物件/构图/画风与 `No camera movement, no zoom, no cut, no new objects, no people, no morphing, no flicker, no texture swimming, no text`。
+4. **输入约束（避免白跑）**：首帧文件须 < 5,242,880 字节；2K PNG 先用 `ffmpeg -vf scale=1920:1080:flags=lanczos -q:v 2` 转 16:9 JPEG（约 0.5MB）。不支持的音频参数（如 Flash 的 `generate_audio`）直接省略，不要传；`first_frame` 与 `reference_*` 不可混用。
+5. **四步验收**：① `ffprobe` 核对分辨率/帧率/时长/体积；② `ffmpeg -vf "select='eq(n,0)+eq(n,mid)+eq(n,last)',scale=960:-2,tile=3x1"` 抽首中尾三帧拼图，目检构图、物件、线稿、闪烁（注意末帧索引为 `nb_frames-1`，别越界）；③ 用 PIL+numpy 算首末帧 MAE（24–255 尺度下 < 10 说明循环接缝风险低）；④ 在真实 `index.html` 中临时替换 `<video src>` 并截图桌面 1440 与移动 390，核对白色标题/主张句在左侧遮罩上的可读性，不改动磁盘正式素材。
+6. **落地决策**：试片通过后，或零额外成本放大至 1080P/25fps 并做首尾 0.3s 交叉淡化直接替换（锐度略降、循环周期短），或选支持 `last_frame` 的模型出 5 秒 1080P 正式版（首末帧同图锁循环）。素材源自订阅壁纸时仅本地演示、不宣称原创。
