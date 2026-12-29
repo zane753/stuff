@@ -2,7 +2,7 @@
 
 ## 流程调整与 skill 迭代纪律（本仓库全局）
 
-本仓库绑定用户 GitHub 仓库 **`zane753/stuff`**，本地克隆位于 `Documents/GitHub/stuff`，远端 `https://github.com/zane753/stuff.git`。当前收纳「改简历」与「作品集建站」两套流程技能。
+本仓库绑定用户 GitHub 仓库 **`zane753/stuff`**，本地克隆位于 `Documents/GitHub/stuff`，远端 `https://github.com/zane753/stuff.git`。当前收纳「改简历」「作品集建站」「onetake 动效」「LibTV 视频参考创作」四套流程技能。
 
 **每次流程调整的时候，都必须调用 skill creator（`skill-creator`）迭代对应 skill，并且连接我的 GitHub 仓库，并且每次迭代前都要执行一次 `git-commit`。**
 
@@ -23,3 +23,4 @@
 | 改简历 | `改简历skill/` | `~/.qclaw/skills/resume-writing-workflow/` | `改简历skill/AGENTS.md` |
 | 作品集建站 | `作品集建站skill/` | `~/.qclaw/skills/portfolio-website-workflow/` | `作品集建站skill/AGENTS.md` |
 | onetake 动效 | `onetake动效skill/` | — | `onetake动效skill/AGENTS.md` |
+| LibTV 视频参考创作 | `LibTV视频参考skill/` | `~/.qclaw/skills/libtv-video-reference-workflow/` | `LibTV视频参考skill/AGENTS.md` |
