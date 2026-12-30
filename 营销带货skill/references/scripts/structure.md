@@ -8,6 +8,8 @@
 @script_{分类}_{时长}_{版本}
 ```
 
+最终提示词交付须应用 `@ref_prompt_template`：全片风格设定（场景光线、人物质感、场景质感、风格、文字后期、环境音效）集中成块；分镜按「分镜阶段N｜起止秒｜」展开，五个维度（资产、画面和构图、运镜、达人动作和口播、声音和承接）均带中文冒号「：」并换行。
+
 ## 脚本基础结构
 
 ### YAML 格式定义
@@ -40,14 +42,14 @@ script:
   voiceover:
     full_text: "{完整口播文案}"
     by_segment:
-      "0-3s": "{口播句}"
-      "3-8s": "{口播句}"
+      "0-4s": "{口播句}"
+      "4-8s": "{口播句}"
       "8-12s": "{口播句}"
       "12-15s": "{口播句}"
 
   # 场景分镜
   scenes:
-    - timestamp: "0-3s"
+    - timestamp: "0-4s"
       type: "hook"           # 吸引注意
       environment: "{空间层次+至少3项生活痕迹+光影时间感+材质表面}"
       camera: "{机位高度/俯仰角+景别焦段+单一主运镜及动机+动作节拍}"
@@ -55,7 +57,7 @@ script:
       audio: "{音效}"
       voiceover: "{对应口播句}"
 
-    - timestamp: "3-8s"
+    - timestamp: "4-8s"
       type: "product"        # 产品展示
       environment: "{环境延续与细节变化}"
       camera: "{机位+景别焦段+运镜+三视图对应}"
@@ -112,8 +114,8 @@ script:
 ### 3. 场景分镜 (scenes)
 | 时间段 | 类型 | 目的 | 时长 |
 |--------|------|------|------|
-| 0-3秒 | hook | 吸引注意力 | 3秒 |
-| 3-8秒 | product | 产品展示 | 5秒 |
+| 0-4秒 | hook | 吸引注意力 | 4秒 |
+| 4-8秒 | product | 产品展示 | 4秒 |
 | 8-12秒 | benefit | 利益点展示 | 4秒 |
 | 12-15秒 | cta | 行动号召 | 3秒 |
 
@@ -173,7 +175,7 @@ script:
     compliance_ref: "@ref_compliance_check"
 
   scenes:
-    - timestamp: "0-3s"
+    - timestamp: "0-4s"
       type: "hook"
       visual: "基于@ref_{category}_{subcategory}的画面基调生成"
       audio: "基于@ref_{category}_{subcategory}的音效描述生成"
