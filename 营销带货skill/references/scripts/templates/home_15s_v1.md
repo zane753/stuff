@@ -26,7 +26,7 @@ script:
     image_3: "{三视图侧面/细节路径，用于4-8s拼接与厚度}"
 
   voiceover:
-    total_words: "35-45"
+    total_words: "35-45（轻柔叙事）/ 55-70（含痛点提问与 CTA 的带货口播，用户定稿优先）"
     full_text: "{完整可录制口播全文}"
     by_segment:
       "0-4s": "{送礼钩子口播句}"
