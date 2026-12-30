@@ -24,8 +24,8 @@ agent_created: true
 1. 读取 `references/selling_point_priority.md`，按 FABE 16 类属性全量登记资料事实，并用人群、场景、附加值、效率、风险消除等角度推导资料未直说的隐性卖点，标注推导边界。
 2. 用 USP 三要件剔除伪卖点，用 Kano 模型区分必备/期望/魅力/无差异/反向属性。
 3. 先写明「谁买单 / 谁使用 / 谁评价 / 决策顾虑」，再按六维评分卡（需求强度、竞品稀缺度、证据可信度、表达清晰度、利润贡献、合规风险反向扣分）逐条打分；总分 ≥24 且需求 ≥4、证据 ≥4、风险 ≤2 的进入核心卖点。人群变化时重新打分。
-4. 读取 `references/hook_cta_bank.md` 与 `references/copywriting_examples.md`，依据目标人群随机抽取钩子类型与促单类型；同一批次多款产品不得复用相同钩子或促单，短文案不得套用长文案案例的 CTA。
-5. 成文前输出卖点清单（标明资料提炼或推导）、评分表与入选理由；15 秒口播须句子完整（主谓宾齐全、补连接词），约 65–78 字。
+4. 读取 `references/hook_cta_bank.md`、`references/style_voice_bank.md` 与 `references/copywriting_examples.md`，依据目标人群随机抽取钩子类型与促单类型，并为该稿套用一种风格（S1–S6）；同一批次多款产品不得复用相同钩子或促单，短文案不得套用长文案案例的 CTA。
+5. 成文前输出卖点清单（标明资料提炼或推导）、评分表与入选理由；15 秒口播须句子完整（主谓宾齐全、补连接词），约 65–82 字，并按 `references/style_voice_bank.md` 完成口语化改写与自检，避免说明书腔与 AI 腔。
 
 ## 操作步骤
 
@@ -123,6 +123,7 @@ agent_created: true
 
 - **卖点提炼与优先级规范**：见[references/selling_point_priority.md](references/selling_point_priority.md)（用途：FABE 全量提炼、隐性卖点推导、USP 准入、Kano 分类、六维评分卡、人群映射）
 - **钩子与促单随机组合库**：见[references/hook_cta_bank.md](references/hook_cta_bank.md)（用途：按人群随机抽取钩子与促单，避免多款产品模板化）
+- **风格库与口语化改写规范**：见[references/style_voice_bank.md](references/style_voice_bank.md)（用途：套用 S1–S6 风格、说明书腔与 AI 腔替换表、口语化改写五步与成品自检）
 - **文案模板库**：见[references/copywriting_templates.md](references/copywriting_templates.md)（用途：提供10种产品类型的完整营销文案模板）
 - **文案创作指南**：见[references/copywriting_guide.md](references/copywriting_guide.md)（用途：提供产品营销文案创作的8个步骤完整指南）
 - **文案示例库**：见[references/copywriting_examples.md](references/copywriting_examples.md)（用途：提供高质量营销文案示例，包含米其林智能厨电、绿色生活管家、小省导购员）
