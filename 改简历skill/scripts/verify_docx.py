@@ -4,7 +4,7 @@
 软实力并入硬实力：〔硬实力｜所属大类｜T档＋软实力｜所属大类〕，
 不得单列软实力条、每条最多 1 个软实力、软实力总量少于硬实力条数）、
 无抽象能力名冒充能力模型、无 AI 独立标签、无经历段公式与禁用词、
-二次转义检查；可选用 --category-map 把第 2 步一手 JD 版表 6 导出的
+二次转义检查、经历正文顿号检查（v1.13.0，--strict-style 下阻塞）；可选用 --category-map 把第 2 步一手 JD 版表 6 导出的
 「四字真言→所属大类」逐条比对，防止按词面猜类；可选用 --target-ats
 做第二层命中校验（三段实习经历合起来须覆盖中实习目标岗位 ATS 要求的
 全部硬／软实力大类）。
@@ -63,7 +63,7 @@ FORBIDDEN = [
     "P&amp;L",
     "中等规格", "取中等",  # T 度已取代模糊的"中等"说法
     "产品与业务运营",  # 非四字，须用表 6 的四字形式
-    "判断→动作→数据结果",  # 旧公式已作废，现行 STAR 公式见口径 8
+    "判断→动作→数据结果",  # 旧公式已作废，现行一手浓缩三连击见口径 8
 ]
 
 
@@ -85,6 +85,8 @@ def main():
     ap.add_argument("--target-ats", default="",
                     help='中实习目标岗位 ATS JSON：{"hard": [...], "soft": [...]}；'
                          '三段实习经历合起来须覆盖其中全部大类（第二层命中）')
+    ap.add_argument("--strict-style", action="store_true",
+                    help="把经历正文顿号等文风检查计入阻塞（v1.13.0：正文禁顿号）")
     ap.add_argument("--json", action="store_true", help="以 JSON 输出")
     args = ap.parse_args()
 
@@ -180,6 +182,13 @@ def main():
         if lab in category_map and category_map[lab] != cat
     ]
 
+    # 文风检查（v1.13.0）：经历正文（首个「：」之后）禁顿号；标签行机筛关键词枚举不受限
+    body_dunhao = []
+    for m in entries:
+        tail = m.group(5) or ""
+        cidx = tail.find("：")
+        if cidx >= 0 and "、" in tail[cidx + 1:]:
+            body_dunhao.append(m.group(2))
     # 第二层：三段实习经历合起来对中实习目标岗位 ATS 的覆盖度
     target_ats = {}
     missing_target_hard = []
@@ -208,7 +217,8 @@ def main():
           and not soft_overloaded
           and not t0_tagged and not category_mismatch
           and not missing_target_hard and not missing_target_soft
-          and not missing_sections and not missing_must and not t0_leak)
+          and not missing_sections and not missing_must and not t0_leak
+          and (not body_dunhao or not args.strict_style))
     result = {
         "docx": args.docx,
         "tier": args.tier,
@@ -245,6 +255,7 @@ def main():
         "must_total": len(must_terms),
         "missing_must": missing_must,
         "match_ratio": match_ratio,
+        "body_dunhao": body_dunhao,
         "pass": ok,
     }
     if args.json:
@@ -274,6 +285,7 @@ def main():
             print("自己的简历 T0 标注:", t0_tagged or "无")
         if must_terms:
             print(f"机筛必须词命中: {must_hit}/{len(must_terms)}（{match_ratio}/100）| 缺失:", missing_must or "无")
+        print("正文顿号命中（--strict-style 下阻塞）:", body_dunhao or "无")
         print("结论:", "通过" if ok else "未通过")
     return 0 if ok else 1
 
