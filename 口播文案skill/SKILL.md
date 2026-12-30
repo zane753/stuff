@@ -25,7 +25,8 @@ agent_created: true
 2. 用 USP 三要件剔除伪卖点，用 Kano 模型区分必备/期望/魅力/无差异/反向属性。
 3. 先写明「谁买单 / 谁使用 / 谁评价 / 决策顾虑」，再按六维评分卡（需求强度、竞品稀缺度、证据可信度、表达清晰度、利润贡献、合规风险反向扣分）逐条打分；总分 ≥24 且需求 ≥4、证据 ≥4、风险 ≤2 的进入核心卖点。人群变化时重新打分。
 4. 读取 `references/hook_cta_bank.md`、`references/style_voice_bank.md` 与 `references/copywriting_examples.md`（并参考 `references/xhs_case_library.md` 的小红书爆款结构、90 条钩子与 7 类促单句式），依据目标人群随机抽取钩子类型与促单类型，并为该稿套用一种风格（S1–S6）；同一批次多款产品不得复用相同钩子或促单，短文案不得套用长文案案例的 CTA。出稿前读取 `references/platform_rules.md` 确认发布平台：微店平台禁用「点下方/点链接/点购物车」等点击指引类促单，仅用无动作型 C 类收尾。
-5. 读取 `references/short_video_structure.md`，按四拍骨架重新编排信息顺序（禁止沿用用户原话的句式与顺序），并遵守单一主题法则（15 秒只讲一条主线：钩子抛出的问题由中段与结尾回答，不得同时并列"送礼顾虑"与"使用困扰"两个主题）；成文前输出卖点清单（标明资料提炼或推导）、评分表与入选理由；15 秒口播须句子完整（主谓宾齐全、补连接词），约 65–82 字，并按 `references/style_voice_bank.md` 完成口语化改写与自检，避免说明书腔与 AI 腔。
+5. 读取 `references/short_video_structure.md`，按四拍骨架重新编排信息顺序（禁止沿用用户原话的句式与顺序），并遵守单一主题法则（15 秒只讲一条主线：钩子抛出的问题由中段与结尾回答，不得同时并列"送礼顾虑"与"使用困扰"两个主题）；成文前输出卖点清单（标明资料提炼或推导）、评分表与入选理由；15 秒口播须句子完整（主谓宾齐全、补连接词），70–78 字，并按 `references/style_voice_bank.md` 完成口语化改写与自检，避免说明书腔与 AI 腔。
+6. **写稿与验收一律走 `references/writing_pipeline.md`**：先写"本稿只回答 ______"的主题句，再写逻辑链，再落骨架句，然后做接缝校验（逐句顶针、拍 2 不跳题、每个参数挂因果、钩子词不复述、反参数罗列、删句测试），最后跑该文件第 6 步统一自检清单；接缝校验任一项不过即重写，不得交稿。
 
 ## 操作步骤
 
@@ -127,6 +128,7 @@ agent_created: true
 - **15 秒口播成文规范**：见[references/short_video_structure.md](references/short_video_structure.md)（用途：四拍骨架、卖点到口语句的三步转换、禁止复述用户原话、配合用户要求的解析清单）
 - **小红书爆款文案实战库**：见[references/xhs_case_library.md](references/xhs_case_library.md)（用途：爆款结构、90 条钩子、7 类促单句式、带货开头感受式写法；按写作阶段挂载，含合规边界）
 - **平台促单适配规则**：见[references/platform_rules.md](references/platform_rules.md)（用途：区分微店与挂车平台的促单差异；微店禁用点击指引类促单，仅用无动作型 C 类收尾）
+- **口播写作工序总纲**：见[references/writing_pipeline.md](references/writing_pipeline.md)（**唯一执行入口**：主题句→逻辑链→骨架句→接缝校验→补足口语化→统一自检清单；含顶针、不跳题、钩子词不复述、反参数罗列六条接缝规则）
 - **文案模板库**：见[references/copywriting_templates.md](references/copywriting_templates.md)（用途：提供10种产品类型的完整营销文案模板）
 - **文案创作指南**：见[references/copywriting_guide.md](references/copywriting_guide.md)（用途：提供产品营销文案创作的8个步骤完整指南）
 - **文案示例库**：见[references/copywriting_examples.md](references/copywriting_examples.md)（用途：提供高质量营销文案示例，包含米其林智能厨电、绿色生活管家、小省导购员）
