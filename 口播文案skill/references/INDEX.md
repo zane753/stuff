@@ -11,7 +11,8 @@
 | 2 | `selling_point_priority.md` | FABE 全量提炼、隐性卖点推导、USP/Kano 准入、六维评分 | 写稿前（第 1 步） |
 | 3 | `hook_cta_bank.md` | 按人群随机抽钩子与促单、同批不复用、完整度自检 | 写稿前（第 4 步） |
 | 4 | `platform_rules.md` | 微店 vs 挂车平台 CTA 形态（CTA 必选；微店禁用界面点击动作词，改用无界面动作型 CTA） | 写稿前（第 4 步） |
-| 5 | `formula_bank.md` | 黄金公式库：六类钩子公式①–⑥可填槽骨架、结构公式 S-A～S-D、卖点句公式、CTA 公式；先报编号再填槽 | 动笔前（第 4 步，先于钩子池） |
+| 5 | `formula_bank.md` | 黄金公式库：六类钩子公式①–⑥可填槽骨架、卖点句公式、CTA 公式（结构公式 S-A～S-D 已作废）；先报编号再填槽 | 动笔前（第 5 步，先于钩子池） |
+| 5 | `topic_bank.md` | **选题库**：主题=人群+场景+转折的具体故事事件、三类带货框架、选题公式、选题来源渠道 | 第 4 步主题故事选型 |
 | 5 | `xhs_case_library.md` | 小红书爆款结构、90 钩子、7 类促单、感受式开头 | 写稿前（第 4 步） |
 | 6 | `short_video_structure.md` | 四拍骨架、单一主题法则、字数 65–78、外部教程校准 | 写稿前（第 5 步） |
 | 7 | `style_voice_bank.md` | S1–S6 风格、说明书腔/AI 腔替换表、叙述视角规则 | 写稿中（第 5 步） |
@@ -22,7 +23,7 @@
 | 12 | `copywriting_examples.md` | 长文案示例库（3 例） | 仅长文案 |
 | 13 | `emotion_words.md` | 情感词汇库 | 按需润色 |
 
-**一句话调用顺序**：`INDEX` → `selling_point_priority` → `formula_bank`（选公式填槽）+ `hook_cta_bank` + `platform_rules` + `xhs_case_library` → `short_video_structure` + `style_voice_bank` + `breath_and_voice` → `writing_pipeline` 全程把关。
+**一句话调用顺序**：`INDEX` → `selling_point_priority`（第 1–3 步：提炼/卖点表/人群评分）+ `topic_bank`（第 4 步选题）→ `formula_bank`（选公式填槽）+ `hook_cta_bank` + `platform_rules` + `xhs_case_library`（第 5 步钩子与结构套库）→ `short_video_structure` + `style_voice_bank` + `breath_and_voice` → `writing_pipeline` 全程把关（第 6–8 步）。
 
 **被 `营销带货skill` 调用时的交接契约**：本 skill 只输出「65–78 字定稿全文 + 单主线主题句 + 数据依据下沉清单」；`营销带货skill` 以定稿全文为唯一交接面逐字切分至分镜，不改写、不复制本 skill 规则。
 
@@ -80,5 +81,6 @@
 | 2026-12-31 | 三处条款冲突修正：①危害类「科普成因」从两句收紧为一句、钩子+成因合计 ≤2 句即进产品（病根：02 成因展开两句半，科普过度）；②字数下限 70 放宽至 65、宁短勿啰嗦，凑字只许新信息句（病根：为凑 70 字拉长解释）；③H10 两句式钩子显式登记为一句话原则唯一例外（病根：一句话原则与 04 亲定两句式冲突） | hook_cta_bank.md 危害类推进结构+一句话原则、formula_bank.md S-A、writing_pipeline.md 拍 1/第 5 步/自检、INDEX.md | 本轮 |
 | 2026-12-31 | 口语自然度硬规则：先按平时说话语序写完整再数字数，压字数时改变语序、拼装名词（「塌枕头」「肌肉整夜较劲」「重摆」「圈不拢」）判不合格；优先级「说话自然 > 字数」（病根：02 等多篇为省字书面拼装，不像人说话） | writing_pipeline.md 第 5 步、hook_cta_bank.md H9 段、formula_bank.md ④例句、INDEX.md | 本轮 |
 | 2026-12-31 | 同产品多版本人群差异化：尺寸版本人群必须是「尺寸不合」的人（娇小/高个/儿童），场景（宿舍/租房）只作证据不当人群；两版人群不得重叠（病根：10 缩小版写成床窄学生党，尺寸卖点落空） | writing_pipeline.md 第 1 步 | 本轮 |
+| 2026-12-31 | **工序重构（用户逐条审定，8 步版）**：①第 1 步产出须展示推导链条与核心洞察；②第 2 步产出卖点表（来源/Kano/用途位），后面只引用表；③人群改为直接推导＋按人群定评分标准再评分；④新增第 4 步「主题故事」——主题=人群+场景+转折的具体故事事件（非抽象问题），新建 `topic_bank.md` 选题库（蝉妈妈三类框架＋选题公式＋爆点情绪，评论区答疑型优先）；⑤钩子改直接套库制（90 条原句改写，新写必须附原案例对照，作废凭空编写）；⑥结构直接套爆款框架，**S-A～S-D 全部作废**，结构定则逻辑链定、不再单写链；⑦原骨架句步取消并入润色（整段连贯优先于单句）；⑧接缝校验+统一自检合并为终检 | writing_pipeline.md 重写、topic_bank.md 新建、formula_bank.md S 段作废、hook_cta_bank.md 套用规则、selling_point_priority.md 人群直接推导、SKILL.md、INDEX.md | 本轮 |
 | 2026-12-31 | **全量溯源审计（用户定优先级：原skill＞小红书库＞用户规则＞自造规则）**：①字数口径三文件不一（writing_pipeline 65–78 vs short_video_structure/style_voice_bank 70–78）→ 统一 65–78，两 skill 共 13 处同步；②「送礼人群默认走送礼主线」与「选题不默认送礼」跨文件冲突 → 改「主线跟买单人群走」；③「每款开头必须 H9」与六公式体系、公式错开规则自相矛盾 → 改「开头直给＋公式六类错开抽取，H9 默认优先」；④「数据一律下沉字幕」与 style_voice_bank「94% 可留一个」内部矛盾 → 对齐「至多一个、须与体验句连用」；⑤formula_bank S-A～S-D 登记为原skill骨架 A–E 的填槽速记，冲突以原skill为准；⑥超字数删句顺序标注为推导规则并登记「闲笔 vs 字数」待裁决冲突；⑦INDEX 第三节优先级改为溯源定版，要求跨文件规则修订须全量同步 | short_video_structure.md、style_voice_bank.md、writing_pipeline.md、hook_cta_bank.md、formula_bank.md、breath_and_voice.md、INDEX.md、营销带货skill 4 文件 | 本轮 |
 | 2026-12-31 | **溯源修正（用户指出两条规则无出处，核对属实）**：①「钩子一句话原则」作废——原规范按时间位与任务定义钩子（四拍骨架拍一 0–3 秒；案例库第二节钩子通用要求，第一节明写「钩子开头 1–3 句」），H10 两句式天然合规，「唯一例外」登记作废；②「成因只许一句／≤2 句进产品／科普过度」作废——案例库爆款结构 1 原文「现象→危害→原因→解决办法」，成因是合法独立结构步骤（拍二 3–7s），节奏由拍二时间位与全篇 70–78 字约束；原条款引用的「案例库节奏一句成因」在案例库中不存在，属错误引用。同步建立溯源纪律（见台账节首） | hook_cta_bank.md 钩子位规范+危害类推进结构、formula_bank.md 填槽自检②+S-A、writing_pipeline.md 拍 1/自检、INDEX.md | 本轮 |
