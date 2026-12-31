@@ -11,6 +11,7 @@
 | 2 | `selling_point_priority.md` | FABE 全量提炼、隐性卖点推导、USP/Kano 准入、六维评分 | 写稿前（第 1 步） |
 | 3 | `hook_cta_bank.md` | 按人群随机抽钩子与促单、同批不复用、完整度自检 | 写稿前（第 4 步） |
 | 4 | `platform_rules.md` | 微店 vs 挂车平台 CTA 形态（CTA 必选；微店禁用界面点击动作词，改用无界面动作型 CTA） | 写稿前（第 4 步） |
+| 5 | `formula_bank.md` | 黄金公式库：六类钩子公式①–⑥可填槽骨架、结构公式 S-A～S-D、卖点句公式、CTA 公式；先报编号再填槽 | 动笔前（第 4 步，先于钩子池） |
 | 5 | `xhs_case_library.md` | 小红书爆款结构、90 钩子、7 类促单、感受式开头 | 写稿前（第 4 步） |
 | 6 | `short_video_structure.md` | 四拍骨架、单一主题法则、字数 70–78、外部教程校准 | 写稿前（第 5 步） |
 | 7 | `style_voice_bank.md` | S1–S6 风格、说明书腔/AI 腔替换表、叙述视角规则 | 写稿中（第 5 步） |
@@ -21,7 +22,7 @@
 | 12 | `copywriting_examples.md` | 长文案示例库（3 例） | 仅长文案 |
 | 13 | `emotion_words.md` | 情感词汇库 | 按需润色 |
 
-**一句话调用顺序**：`INDEX` → `selling_point_priority` → `hook_cta_bank` + `platform_rules` + `xhs_case_library` → `short_video_structure` + `style_voice_bank` + `breath_and_voice` → `writing_pipeline` 全程把关。
+**一句话调用顺序**：`INDEX` → `selling_point_priority` → `formula_bank`（选公式填槽）+ `hook_cta_bank` + `platform_rules` + `xhs_case_library` → `short_video_structure` + `style_voice_bank` + `breath_and_voice` → `writing_pipeline` 全程把关。
 
 **被 `营销带货skill` 调用时的交接契约**：本 skill 只输出「70–78 字定稿全文 + 单主线主题句 + 数据依据下沉清单」；`营销带货skill` 以定稿全文为唯一交接面逐字切分至分镜，不改写、不复制本 skill 规则。
 
@@ -73,4 +74,5 @@
 | 2026-12-31 | 超字数处置顺序：先删整句（闲笔→背书→推导卖点），禁止砍词换缩略凑字（病根：04 为控字数压短句子） | writing_pipeline.md 第 5 步 | 本轮 |
 | 2026-12-31 | 黄金钩子公式标注硬规则：每篇钩子必须对照调研库六类公式（①悬念揭秘②痛点拷问③身份代入④认知反差⑤安利种草⑥价值解决）标注公式几，同批次公式尽量错开（用户要求：从现在起交付必须说明用的是公式几） | writing_pipeline.md 第 3 步拍 1、xhs_case_library.md 第二节 | 本轮 |
 | 2026-12-31 | 钩子一句话原则：反差/悬念/指令必须压进第一句，第一句场景陈述+第二句才出反差判铺垫（病根：08 钩子两句话都在铺场景） | hook_cta_bank.md H9 段 | 本轮 |
+| 2026-12-31 | 黄金公式库落成（formula_bank.md）：六类钩子公式①–⑥提炼为可填槽骨架＋结构公式 S-A～S-D＋卖点句公式＋交付标注格式；写稿改为「先报编号再填槽」制（病根：六类只有名称和示例、无可填骨架，写作仍靠自由发挥） | formula_bank.md（新建）、writing_pipeline.md 拍 1、hook_cta_bank.md 钩子池、INDEX.md | 本轮 |
 | 2026-12-31 | 同产品多版本人群差异化：尺寸版本人群必须是「尺寸不合」的人（娇小/高个/儿童），场景（宿舍/租房）只作证据不当人群；两版人群不得重叠（病根：10 缩小版写成床窄学生党，尺寸卖点落空） | writing_pipeline.md 第 1 步 | 本轮 |
