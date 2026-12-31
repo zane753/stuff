@@ -132,7 +132,7 @@ agent_created: true
 - **风格库与口语化改写规范**：见[references/style_voice_bank.md](references/style_voice_bank.md)（用途：套用 S1–S6 风格、说明书腔与 AI 腔替换表、口语化改写五步与成品自检）
 - **15 秒口播成文规范**：见[references/short_video_structure.md](references/short_video_structure.md)（用途：四拍骨架、卖点到口语句的三步转换、禁止复述用户原话、配合用户要求的解析清单）
 - **小红书爆款文案实战库**：见[references/xhs_case_library.md](references/xhs_case_library.md)（用途：爆款结构、90 条钩子、7 类促单句式、带货开头感受式写法；按写作阶段挂载，含合规边界）
-- **平台促单适配规则**：见[references/platform_rules.md](references/platform_rules.md)（用途：区分微店与挂车平台的促单差异；微店禁用点击指引类促单，仅用无动作型 C 类收尾）
+- **平台 CTA 适配规则**：见[references/platform_rules.md](references/platform_rules.md)（用途：CTA 必选；微店保留 CTA 但禁用界面点击动作词，改用无界面动作型 C 类；挂车平台允许点击行动指令）
 - **体系总索引与采集规范**：见[references/INDEX.md](references/INDEX.md)（**目录地图**：全部参考文件职责与调用顺序、图文优先/视频只提文案的采集规范、与用户规则的冲突优先级、与营销带货skill的分工、迭代台账）
 - **口播写作工序总纲**：见[references/writing_pipeline.md](references/writing_pipeline.md)（**唯一执行入口**：主题句→逻辑链→骨架句→接缝校验→补足口语化→统一自检清单）
 - **呼吸感与口语成文法**：见[references/breath_and_voice.md](references/breath_and_voice.md)（用途：观点句＋闲笔交替、痛点激发消费需求、闲笔四类型、负向约束清单；由工序总纲挂载执行）
