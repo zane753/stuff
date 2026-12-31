@@ -24,7 +24,7 @@ agent_created: true
 1. 读取 `references/INDEX.md` 确认体系地图与外部素材采集规范（图文优先；视频只提文案、不逐帧观看；采集后当场落盘）。再读取 `references/selling_point_priority.md`，按 FABE 16 类属性全量登记资料事实，并用人群、场景、附加值、效率、风险消除等角度推导资料未直说的隐性卖点，标注推导边界。
 2. 用 USP 三要件剔除伪卖点，用 Kano 模型区分必备/期望/魅力/无差异/反向属性。
 3. 先写明「谁买单 / 谁使用 / 谁评价 / 决策顾虑」，再按六维评分卡（需求强度、竞品稀缺度、证据可信度、表达清晰度、利润贡献、合规风险反向扣分）逐条打分；总分 ≥24 且需求 ≥4、证据 ≥4、风险 ≤2 的进入核心卖点。人群变化时重新打分。
-4. 读取 `references/hook_cta_bank.md`、`references/style_voice_bank.md` 与 `references/copywriting_examples.md`（并参考 `references/xhs_case_library.md` 的小红书爆款结构、90 条钩子与 7 类促单句式），依据目标人群随机抽取钩子类型与促单类型，并为该稿套用一种风格（S1–S6）；同一批次多款产品不得复用相同钩子或促单，短文案不得套用长文案案例的 CTA。出稿前读取 `references/platform_rules.md` 确认发布平台：微店平台**必须保留 CTA**，但禁用「点下方/点链接/点购物车/小黄车/左下角/去下单」等界面位置点击词，改用无界面动作型 C 类（关系收束、场景收束、体面背书、风险消除、适用人群点名）完成促成；挂车平台才允许点击式行动指令。
+4. 读取 `references/formula_bank.md`（**先报公式编号再填槽**：六类钩子公式①–⑥的可填槽骨架、结构公式 S-A～S-D、卖点句公式），再读取 `references/hook_cta_bank.md`、`references/style_voice_bank.md` 与 `references/copywriting_examples.md`（并参考 `references/xhs_case_library.md` 的小红书爆款结构、90 条钩子与 7 类促单句式），依据目标人群随机抽取钩子类型与促单类型，并为该稿套用一种风格（S1–S6）；同一批次多款产品不得复用相同钩子或促单，短文案不得套用长文案案例的 CTA。出稿前读取 `references/platform_rules.md` 确认发布平台：微店平台**必须保留 CTA**，但禁用「点下方/点链接/点购物车/小黄车/左下角/去下单」等界面位置点击词，改用无界面动作型 C 类（关系收束、场景收束、体面背书、风险消除、适用人群点名）完成促成；挂车平台才允许点击式行动指令。
 5. 读取 `references/short_video_structure.md`，按四拍骨架重新编排信息顺序（禁止沿用用户原话的句式与顺序），并遵守单一主题法则（15 秒只讲一条主线：钩子抛出的问题由中段与结尾回答，不得同时并列"送礼顾虑"与"使用困扰"两个主题）；成文前输出卖点清单（标明资料提炼或推导）、评分表与入选理由；15 秒口播须句子完整（主谓宾齐全、补连接词），70–78 字，并按 `references/style_voice_bank.md` 完成口语化改写与自检，避免说明书腔与 AI 腔。
 6. **写稿与验收一律走 `references/writing_pipeline.md`**，并按 `references/breath_and_voice.md` 注入呼吸感（观点句＋闲笔交替、痛点激发替换冲动、负向约束清单）：先写"本稿只回答 ______"的主题句，再写逻辑链，再落骨架句，然后做接缝校验（逐句顶针、拍 2 不跳题、每个参数挂因果、钩子词不复述、反参数罗列、痛点激发需求、参数句去说明书化、呼吸感检验、删句测试），最后跑该文件第 6 步统一自检清单；接缝校验任一项不过即重写，不得交稿。
 
@@ -133,6 +133,7 @@ agent_created: true
 - **15 秒口播成文规范**：见[references/short_video_structure.md](references/short_video_structure.md)（用途：四拍骨架、卖点到口语句的三步转换、禁止复述用户原话、配合用户要求的解析清单）
 - **小红书爆款文案实战库**：见[references/xhs_case_library.md](references/xhs_case_library.md)（用途：爆款结构、90 条钩子、7 类促单句式、带货开头感受式写法；按写作阶段挂载，含合规边界）
 - **平台 CTA 适配规则**：见[references/platform_rules.md](references/platform_rules.md)（用途：CTA 必选；微店保留 CTA 但禁用界面点击动作词，改用无界面动作型 C 类；挂车平台允许点击行动指令）
+- **黄金公式库（可填槽骨架）**：见[references/formula_bank.md](references/formula_bank.md)（用途：六类钩子公式①–⑥可填槽骨架、结构公式 S-A～S-D、卖点句公式、CTA 公式与交付标注格式；写稿先报编号再填槽）
 - **体系总索引与采集规范**：见[references/INDEX.md](references/INDEX.md)（**目录地图**：全部参考文件职责与调用顺序、图文优先/视频只提文案的采集规范、与用户规则的冲突优先级、与营销带货skill的分工、迭代台账）
 - **口播写作工序总纲**：见[references/writing_pipeline.md](references/writing_pipeline.md)（**唯一执行入口**：主题句→逻辑链→骨架句→接缝校验→补足口语化→统一自检清单）
 - **呼吸感与口语成文法**：见[references/breath_and_voice.md](references/breath_and_voice.md)（用途：观点句＋闲笔交替、痛点激发消费需求、闲笔四类型、负向约束清单；由工序总纲挂载执行）
