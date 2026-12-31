@@ -64,3 +64,4 @@
 | 2026-12-31 | 呼吸感机制、体系总索引、采集规范、双 skill 引用 | breath_and_voice.md、INDEX.md、两 skill SKILL.md | `b6b7b8a` / `f47fdad` |
 | 2026-12-31 | CTA 必选口径修正（微店保留无界面动作型 CTA）、营销带货正式调用工序接入 | platform_rules.md、hook_cta_bank.md、writing_pipeline.md、INDEX.md、两 skill SKILL.md 及营销带货 references | `3e5c072` / `89c5c36` / `b9ce054` |
 | 2026-12-31 | 逻辑链强制落盘：先链后句、逐句对照；交付形态按用户偏好只交成品（链内部核对，不外发） | writing_pipeline.md 第 2/3/6 步 | 本轮 |
+| 2026-12-31 | 黄金钩子直给（H9 观点直给型）、拍 3 卖点去演示化公式、选题不默认送礼＋人群视角一致性（病根：钩子铺垫绕、卖点像产品演示、护肤人群被硬拗成送礼） | hook_cta_bank.md 钩子池、writing_pipeline.md 第 1/3 步 | 本轮 |
