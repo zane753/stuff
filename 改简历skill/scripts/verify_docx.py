@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """校验对标简历/自己的简历 docx：固定四块结构、机筛必须词命中率、
-每条经历的能力模型为纯四字真言（【四字】〔硬实力｜所属大类｜T档〕／〔软实力｜所属大类〕）、
+每条经历的能力模型为纯四字真言（硬实力为主条：〔硬实力｜所属大类｜T档〕，
+软实力并入硬实力：〔硬实力｜所属大类｜T档＋软实力｜所属大类〕，
+不得单列软实力条、每条最多 1 个软实力、软实力总量少于硬实力条数）、
 无抽象能力名冒充能力模型、无 AI 独立标签、无经历段公式与禁用词、
-二次转义检查；可选用 --category-map 把第 2 步一手 JD 版表 6 导出的
-「四字真言→所属大类」逐条比对，防止按词面猜类。
+二次转义检查、经历正文顿号检查（v1.13.0，--strict-style 下阻塞）；可选用 --category-map 把第 2 步一手 JD 版表 6 导出的
+「四字真言→所属大类」逐条比对，防止按词面猜类；可选用 --target-ats
+做第二层命中校验（三段实习经历合起来须覆盖中实习目标岗位 ATS 要求的
+全部硬／软实力大类）。
 
 用法：
-    python verify_docx.py <docx路径> [--tier T1] [--must "关键词1,关键词2"] [--category-map 映射.json] [--json]
+    python verify_docx.py <docx路径> [--tier T1] [--must "关键词1,关键词2"] [--category-map 映射.json] [--target-ats 目标岗位ATS.json] [--json]
 
 --tier 取值：
     T0   只报 T0 顶配词（最高位标尺/差距清单用，不要求全命中，仅作提示）
@@ -59,7 +63,7 @@ FORBIDDEN = [
     "P&amp;L",
     "中等规格", "取中等",  # T 度已取代模糊的"中等"说法
     "产品与业务运营",  # 非四字，须用表 6 的四字形式
-    "判断→动作→数据结果",  # 经历段不套公式
+    "判断→动作→数据结果",  # 旧公式已作废，现行一手浓缩三连击见口径 8
 ]
 
 
@@ -78,6 +82,11 @@ def main():
     ap.add_argument("--must", default="", help="第 2 步机筛「必须」关键词，逗号分隔")
     ap.add_argument("--category-map", default="",
                     help="第 2 步一手 JD 版表 6 导出的 JSON：{四字真言: 所属大类}，逐条比对")
+    ap.add_argument("--target-ats", default="",
+                    help='中实习目标岗位 ATS JSON：{"hard": [...], "soft": [...]}；'
+                         '三段实习经历合起来须覆盖其中全部大类（第二层命中）')
+    ap.add_argument("--strict-style", action="store_true",
+                    help="把经历正文顿号等文风检查计入阻塞（v1.13.0：正文禁顿号）")
     ap.add_argument("--json", action="store_true", help="以 JSON 输出")
     args = ap.parse_args()
 
@@ -88,7 +97,9 @@ def main():
     blocking_missing = [k for t in tiers if t != "T0" for k in missing_by_tier[t]]
     found_forbidden = [k for k in FORBIDDEN if k in text]
     ai_label_hits = [k for k in AI_STANDALONE_LABELS if k in text]
-    # 能力模型只能是四字真言：硬实力【四字】〔硬实力｜所属大类｜T档〕，软实力【四字】〔软实力｜所属大类〕
+    # 能力模型只能是四字真言：硬实力为主条【四字】〔硬实力｜所属大类｜T档〕，
+    # 软实力并入硬实力条【四字】〔硬实力｜所属大类｜T档＋软实力｜所属大类〕；
+    # 不单列软实力条、每条最多 1 个软实力、软实力总量少于硬实力条数
     entries = list(re.finditer(
         r"([①②③④⑤⑥⑦⑧⑨⑩])(【([^】]+)】)\s*(〔([^〕]+)〕)?", text))
     unlabeled = [m.group(2) for m in entries if not m.group(4)]
@@ -99,35 +110,66 @@ def main():
     invalid_category = []
     hard_missing_tier = []
     soft_with_tier = []
-    entry_pairs = []  # (四字真言, 所属大类)
+    standalone_soft = []
+    soft_per_entry_over = []
+    soft_missing_category = []
+    entry_pairs = []  # (四字真言, 硬实力大类)
+    attached_soft = []  # (四字真言, 软实力大类)
+    hard_entries = []  # (序号+真言, 硬实力大类, T档)
+    # 第二层只统计「实习经历」段内的三段经历（软硬大类覆盖）
+    i_start = text.find("实习经历")
+    i_end = text.find("校园经历", i_start + 1) if i_start >= 0 else -1
+    intern_hard = set()
+    intern_soft = set()
     for m in entries:
         body = m.group(5)
         if not body:
             continue
-        parts = [p.strip() for p in body.split("｜")]
-        cat = parts[0]
-        if cat in ("硬实力", "软实力") and len(parts) >= 2 and parts[1]:
-            entry_pairs.append((m.group(3), parts[1]))
-        if cat == "硬实力":
-            category_counts["硬实力"] += 1
-            if len(parts) < 2 or not parts[1]:
-                missing_category.append(m.group(2))
-            elif parts[1] not in HARD_SKILLS:
-                invalid_category.append(m.group(2) + "→" + parts[1])
-            if len(parts) < 3 or not re.fullmatch(r"T[0-3]", parts[2]):
-                hard_missing_tier.append(m.group(2))
+        in_intern = m.start() >= i_start and (i_end < 0 or m.end() <= i_end)
+        segs = [seg.strip() for seg in body.split("＋") if seg.strip()]
+        hard_part = None
+        soft_parts = []
+        for seg in segs:
+            parts = [sp.strip() for sp in seg.split("｜")]
+            if parts[0] == "硬实力":
+                if hard_part is not None:
+                    invalid_category.append(m.group(2) + "→硬实力重复")
+                hard_part = parts
+            elif parts[0] == "软实力":
+                soft_parts.append(parts)
             else:
-                tier_counts[parts[2]] += 1
-        elif cat == "软实力":
-            category_counts["软实力"] += 1
-            if len(parts) < 2 or not parts[1]:
-                missing_category.append(m.group(2))
-            elif parts[1] not in SOFT_SKILLS:
-                invalid_category.append(m.group(2) + "→" + parts[1])
-            if len(parts) > 2:
-                soft_with_tier.append(m.group(2))
+                invalid_category.append(m.group(2) + "→" + parts[0])
+        if hard_part is None:
+            standalone_soft.append(m.group(2))
+            continue
+        category_counts["硬实力"] += 1
+        if len(hard_part) < 2 or not hard_part[1]:
+            missing_category.append(m.group(2))
+        elif hard_part[1] not in HARD_SKILLS:
+            invalid_category.append(m.group(2) + "→" + hard_part[1])
         else:
-            invalid_category.append(m.group(2) + "→" + cat)
+            entry_pairs.append((m.group(3), hard_part[1]))
+            if in_intern:
+                intern_hard.add(hard_part[1])
+        if len(hard_part) != 3 or not re.fullmatch(r"T[0-3]", hard_part[2]):
+            hard_missing_tier.append(m.group(2))
+        else:
+            tier_counts[hard_part[2]] += 1
+            hard_entries.append((m.group(2), hard_part[1], hard_part[2]))
+        if len(soft_parts) > 1:
+            soft_per_entry_over.append(m.group(2))
+        for sp in soft_parts:
+            category_counts["软实力"] += 1
+            if len(sp) < 2 or not sp[1]:
+                soft_missing_category.append(m.group(2))
+            elif sp[1] not in SOFT_SKILLS:
+                invalid_category.append(m.group(2) + "→" + sp[1])
+            else:
+                attached_soft.append((m.group(3), sp[1]))
+                if in_intern:
+                    intern_soft.add(sp[1])
+            if len(sp) > 2:
+                soft_with_tier.append(m.group(2))
 
     # 与第 2 步一手 JD 版表 6 导出的「四字→大类」映射逐条比对（防按词面猜类）
     category_map = {}
@@ -140,6 +182,23 @@ def main():
         if lab in category_map and category_map[lab] != cat
     ]
 
+    # 文风检查（v1.13.0）：经历正文（首个「：」之后）禁顿号；标签行机筛关键词枚举不受限
+    body_dunhao = []
+    for m in entries:
+        tail = m.group(5) or ""
+        cidx = tail.find("：")
+        if cidx >= 0 and "、" in tail[cidx + 1:]:
+            body_dunhao.append(m.group(2))
+    # 第二层：三段实习经历合起来对中实习目标岗位 ATS 的覆盖度
+    target_ats = {}
+    missing_target_hard = []
+    missing_target_soft = []
+    if args.target_ats:
+        with open(args.target_ats, encoding="utf-8") as f:
+            target_ats = json.load(f)
+        missing_target_hard = [k for k in target_ats.get("hard", []) if k not in intern_hard]
+        missing_target_soft = [k for k in target_ats.get("soft", []) if k not in intern_soft]
+
     missing_sections = [s for s in SECTIONS if s not in text]
     must_terms = [k.strip() for k in args.must.split(",") if k.strip()]
     missing_must = [k for k in must_terms if k not in text]
@@ -148,13 +207,18 @@ def main():
     # 自己的简历（--tier T2）不得出现 T0 授权词：对标 T0 必须降一档改写（SKILL.md 表 12）
     t0_leak = [k for k in T_TERMS["T0"] if k in text] if args.tier == "T2" else []
     # 自己的简历（--tier T2）硬实力不得标 T0；两份简历硬实力均须标 T 档、软实力不标
-    t0_tagged = [m.group(2) for m in entries
-                 if m.group(5) and "｜T0" in m.group(5)] if args.tier == "T2" else []
+    t0_tagged = [lab for lab, _cat, tier in hard_entries if tier == "T0"] if args.tier == "T2" else []
+    # 软实力为主条附着：总量须少于硬实力条数（硬实力为主、软实力不需要太多）
+    soft_overloaded = len(attached_soft) > category_counts["硬实力"]
     ok = (not blocking_missing and not found_forbidden and not ai_label_hits
           and not unlabeled and not not_four and not invalid_category
           and not missing_category and not hard_missing_tier and not soft_with_tier
+          and not standalone_soft and not soft_per_entry_over and not soft_missing_category
+          and not soft_overloaded
           and not t0_tagged and not category_mismatch
-          and not missing_sections and not missing_must and not t0_leak)
+          and not missing_target_hard and not missing_target_soft
+          and not missing_sections and not missing_must and not t0_leak
+          and (not body_dunhao or not args.strict_style))
     result = {
         "docx": args.docx,
         "tier": args.tier,
@@ -172,15 +236,26 @@ def main():
         "missing_category": missing_category,
         "hard_missing_tier": hard_missing_tier,
         "soft_with_tier": soft_with_tier,
+        "standalone_soft_entries": standalone_soft,
+        "soft_multiple_per_entry": soft_per_entry_over,
+        "soft_missing_category": soft_missing_category,
+        "soft_attached_count": len(attached_soft),
+        "soft_overloaded": soft_overloaded,
+        "soft_attached": [f"{lab}＋{cat}" for lab, cat in attached_soft],
         "tier_counts_on_hard": tier_counts,
         "t0_tagged_in_self_resume": t0_tagged,
         "category_map_mismatch": category_mismatch,
+        "target_ats_hard_covered": sorted(intern_hard),
+        "target_ats_soft_covered": sorted(intern_soft),
+        "missing_target_ats_hard": missing_target_hard,
+        "missing_target_ats_soft": missing_target_soft,
         "category_counts": category_counts,
         "missing_sections": missing_sections,
         "must_hit": must_hit,
         "must_total": len(must_terms),
         "missing_must": missing_must,
         "match_ratio": match_ratio,
+        "body_dunhao": body_dunhao,
         "pass": ok,
     }
     if args.json:
@@ -196,15 +271,21 @@ def main():
         print("AI 独立能力标签命中:", ai_label_hits or "无")
         print("四块结构缺失:", missing_sections or "无")
         print(f"经历条数: {len(entries)} | 未标软硬: {unlabeled or '无'} | 非四字真言: {not_four or '无'} | 非法/抽象大类: {invalid_category or '无'}")
-        print("软硬大类计数:", category_counts, "| 缺所属大类:", missing_category or "无")
+        print("软硬大类计数:", category_counts, "| 缺硬实力大类:", missing_category or "无")
+        print("软实力附着:", f"硬实力条 {category_counts['硬实力']} 条、附软实力 {len(attached_soft)} 处 | 独立软实力条: {standalone_soft or '无'} | 单条多软: {soft_per_entry_over or '无'} | 缺软类: {soft_missing_category or '无'} | 软实力总量超标: {'是' if soft_overloaded else '否'}")
         if category_map:
             print(f"大类与表6映射不一致（对照 {len(category_map)} 词）:", category_mismatch or "无")
+        if target_ats:
+            print(f"第二层·目标岗位ATS（三段实习合起来）: 硬 {len(target_ats.get('hard', [])) - len(missing_target_hard)}/{len(target_ats.get('hard', []))}、"
+                  f"软 {len(target_ats.get('soft', [])) - len(missing_target_soft)}/{len(target_ats.get('soft', []))} | "
+                  f"缺硬: {missing_target_hard or '无'} | 缺软: {missing_target_soft or '无'}")
         print("硬实力 T 档分布:", tier_counts, "| 硬实力缺 T 档:", hard_missing_tier or "无",
               "| 软实力误标 T 档:", soft_with_tier or "无")
         if args.tier == "T2":
             print("自己的简历 T0 标注:", t0_tagged or "无")
         if must_terms:
             print(f"机筛必须词命中: {must_hit}/{len(must_terms)}（{match_ratio}/100）| 缺失:", missing_must or "无")
+        print("正文顿号命中（--strict-style 下阻塞）:", body_dunhao or "无")
         print("结论:", "通过" if ok else "未通过")
     return 0 if ok else 1
 

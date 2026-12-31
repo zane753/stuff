@@ -268,6 +268,58 @@
 - **邮件兜底**：联系区邮箱下方加「复制邮箱」胶囊按钮：优先 `navigator.clipboard.writeText`，失败时降级为隐藏 `textarea` + `document.execCommand('copy')`，成功后按钮反色并显示「已复制 邮箱」1.8s 后复原。
 - **验收**：点击首屏「联系合作」与页眉「合作洽谈」均滚动至 `#contact`（`location.hash === '#contact'`、无新开页面 / 空白页）；点击「复制邮箱」按钮文案变为「已复制 …」；桌面与移动端均无横向溢出、无 JS 报错。
 
+### 11.7 访客可见演示免责清理与胶囊可点性区分（v1.19.0）
+
+1. **正式站不得出现 demo 免责字样**：用户看到「（版式演示：封面、标题与数据取自新片场编辑推荐，非本人作品。）」会直接判「这个肯定不能写出来」。凡 `版式演示`、`DEMO`、`非本人作品`、`演示数据`、`上线时替换`、`编辑推荐`、`在新片场查看 ↗`（指向他人作品页）等面向访客的字样，一律从页面移除，涉及五处：
+   - 作品区 `.sec-note`：只留「按类型组织代表项目：先看主推，再按类别筛选。」；
+   - 页脚 `.note`：整块删除，只留版权署名；
+   - 主推 `.fi-meta` 的「来源 新片场 · 编辑推荐」行与指向他人作品页的外链按钮：删除，保留「观看作品」弹窗；
+   - 弹窗简介：改为中性的项目背景 / 创作目标 / 职责分工模板句；
+   - 弹窗 `.mfoot`：删除「演示数据 · 上线时替换为本人作品与简介」与第三方外链按钮。
+   - 指向**本人**新片场主页（`u16325660`）的链接可保留。
+2. **诚实边界不靠页面免责维持**：素材归属与第三方来源记录在内部文档（`网站结构文档.md`、数据文件 `works-demo.js`）即可；交付时必须口头明确提醒「当前封面、标题与数据仍是第三方演示素材，正式对外发布前替换为本人真实作品」，但不要把免责文案印在访客页面上。
+3. **胶囊可点性区分**：
+   - 可点筛选 `.filter`：`border:1px solid var(--line)`、`cursor:pointer`、hover 提亮 `border-color:rgba(255,255,255,.48)` + `background:rgba(255,255,255,.07)`、`:active{transform:scale(.97)}`、`:focus-visible{outline:2px solid var(--ink);outline-offset:2px}`、选中 `.on` 反白；
+   - 静态首屏标签 `.tag`：`color:#c8ccd6; border:1px solid transparent; background:rgba(255,255,255,.055); cursor:default; user-select:none`（保留胶囊形但无按钮感）；
+   - 静态信息标注 `.chip`：**不得再用胶囊形态**（描边 + 圆角 + 底色即使 `cursor:default` 仍被判「不能点」），改为纯文本元数据行 + 状态红点，见 §11.9；
+4. **验收**：`document.body.innerText` 不含上述免责关键词；点击任一 `.filter` 卡片数随之变化且 `.filter.on` 正确；弹窗可打开与关闭；`cursor` 在 `.tag/.chip` 为 `default`、在 `.filter` 为 `pointer`；390 与 1440 无横向溢出、无 JS 报错。
+
+### 11.8 作品区章节副注：不写操作引导语（v1.20.0）
+
+用户看到「按类型组织代表项目：先看主推，再按类别筛选。」会判「感觉也没什么必要」，问「这个地方一般写什么还是删掉，飞书或者对标网站上的人怎么做的」。核查口径：
+
+1. **飞书教学资料的口径**：Work 区只写「集中展示你的代表项目和案例，让别人快速看到你的能力」，列作品应含的字段（项目封面、项目名称、项目类型、简短介绍、视频/图片展示、项目亮点），开发总提示词明确「不要添加无关内容」——**没有任何操作引导语或筛选说明**。
+2. **对标网站三种常见做法**：
+   - **留空（最常见）**：苹果 tile 只放一句大标题 + 一行副标 + CTA；Oliver Bernotat、Arrad、Tao Tajima、Benny Wang 的 Work 区都是编号标题 + 作品本体，无任何「怎么浏览」小字；
+   - **定性/范围短注**：Itay Shay 用 `Concept work. / CAPABILITY SHOWCASE UNCOMMISSIONED` 说明「这批是什么」，Erik Luo 用 `V1 Films & Music Videos` 标明视图维度，László Gaál 用 `01 Concept & Story Direction` 列服务——说明的是作品性质，不是操作路径；
+   - **仅非直觉交互才给动作提示**：bozzx 的 `Drag the light across the frame.` 之所以成立，是因为「拖光对比」不看提示猜不到；分类筛选胶囊自身已自明，无需同类提示。
+3. **落地规则**：作品区 `.sec-head` 默认只保留 `.sec-num`（`01 / SELECTED WORK`）与 `<h2>精选作品</h2>`，删掉右侧 `.sec-note` 整块（`.sec-note` 样式保留给关于区等确有内容的位置）；保持 `display:flex;align-items:flex-end;justify-content:space-between` 不变，单子元素时仍左对齐、边距与全站七处容器一致。若视觉上确实需要右侧平衡，只可写极短的范围/定性注（如「代表项目 · 按类型归档」或「2024—2026」），**禁止**出现「先看…再…」「点击筛选」「按以下方式浏览」等说明书句式。
+4. **验收**：`document.body.innerText` 不含「先看主推」「按类别筛选」；作品区标题左边界与页眉、首屏、关于、页脚全部相等；390 / 575 / 1440 / 1907 无横向溢出，筛选胶囊与主推弹窗回归正常。
+
+### 11.9 静态信息彻底去胶囊化（v1.21.0）
+
+v1.19.0 只把静态 `.tag/.chip` 的 `cursor` 改为 `default`、保留淡描边胶囊，用户看到主推信息行的三个胶囊仍反馈「下面的胶囊也不能点」。结论：**可点性区分不能只靠光标，形态本身必须分层**——全站只允许真正可点的 `.filter` 使用圆角胶囊，其余信息一律纯文本。
+
+1. **主推信息行改造**：`.fi-kicker` 由三个 `.chip` 胶囊改为「状态标记 + 类型文本」：
+   ```html
+   <div class="fi-kicker">
+     <span class="chip hot">FEATURED</span>
+     <span class="fi-type">剧情短片<i>/</i>AIGC · AI 动画</span>
+   </div>
+   ```
+   ```css
+   .fi-kicker{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+   .chip{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--muted);cursor:default;user-select:none}
+   .chip.hot{color:#ff6b62}
+   .chip.hot::before{content:"";width:6px;height:6px;border-radius:50%;background:#ff453a;box-shadow:0 0 10px rgba(255,69,58,.55)}
+   .fi-type{font-size:12px;letter-spacing:.06em;color:var(--muted)}
+   .fi-type i{font-style:normal;opacity:.45;margin:0 6px}
+   ```
+   即：去掉 `.chip` 的 `border`、`background`、`border-radius:999px`、`padding`，用 6px 红点 + 大写字距小字承担「本期主推」语义，类型用斜杠分隔的浅灰小字；`.chip` 在弹窗 `.mtitle` 中沿用同一纯文本样式（`display:inline-flex;margin-bottom:10px`），不回填 `background:rgba(0,0,0,.4)`。
+2. **为什么不做成可点**：主推行的 `FEATURED` 是状态、`AIGC · AI 动画` 是描述，没有对应的筛选维度；只有 `剧情短片` 恰好等于一个分类，若单独做成按钮会造成同一行「能点/不能点」混杂，反而加重误点。分类入口已由下方 `.filters` 统一承担，此处不重复。
+3. **保留的胶囊语义**：真正可点 `.filter`（圆角描边 + hover + `:active` + `:focus-visible`）；封面角标 `.fc-badge`、卡片分类 `.card .cat` 属于画面内标签而非按钮队列，可保留各自形态；首屏 `.tag` 保留无描边淡胶囊作为业务线标签。
+4. **验收**：主推信息行不存在 `border-radius:999px` 或可点光标的元素；`cursor:pointer` 只出现在 `.filter`、按钮与链接上；390 / 1440 主推行不换行溢出、弹窗 `.mtitle` 红点与文字清晰；筛选与弹窗开关回归正常。
+
 ---
 
 ## 12. 首屏主视觉规范（v1.4.0）
@@ -416,3 +468,57 @@
    - **A 图生视频**（首选）：first_frame = 重绘关键帧；提示词只写「运动」不写「换画风」——`Static locked-off camera` + 逐项微动（水波与木船轻晃、三角梅与藤叶微风、云极慢漂移、甲板叶影晃动、水光闪烁）+ `No camera movement, no zoom, no cut, no new objects, no people, no morphing, no flicker, no text` + 5–10 秒无缝循环。
    - **B 参考视频转绘**：reference_videos = 原视频（给运动），reference_images = 重绘关键帧（给画风）；提示词 = `Restyle every frame of video 1 into the [style] style of image 1. Keep the camera motion, timing, wave rhythm, foliage sway of video 1 unchanged; lock composition and object layout to image 1; no flicker, no texture swimming, no style drift`。
 3. **落地检查**：导出 1920×1080 / 25fps / 10s 静音 H.264（2–3MB）+ 首帧 poster；新画风更亮更饱和，需重测左侧遮罩与白色标题对比度（≥4.5:1）；2.5D 更贴「AI 影视/漫剧」身份建议首选，2D 更平更清新作备选；素材源自订阅壁纸时仅本地演示、不宣称原创。
+
+### 12.13 平价模型 3 秒试片验收法（v1.16.0）
+
+用户担心「视频网站没登起来 / 逐帧替换太难 / 样片太亏」时，按以下口径与流程执行：
+
+1. **先否掉两条错路**：① 逐帧替换——10s×25fps=250 帧，逐帧重绘约 1250–2500 积分且帧间一致性不可控；② 5 秒样片拼接成 10 秒——接缝有波浪相位、船摆角度、叶影分布跳变，叠加首屏 `loop` 循环点共 2 个断点。
+2. **成本对照（向用户明示）**：平价模型 3 秒试片约 20–50 积分；5 秒直接落地约 50–100；10 秒单段直出约 100–200；「样片 + 重做 10 秒」约 150–300（最不划算）。固定机位近静态背景（海浪、轻晃、云极慢漂移）在 `loop` 下 5 秒与 10 秒观感几乎无差，**5 秒可直接当正式素材**，不必把样片当沉没成本。
+3. **试片执行**：选轻量平价模型（如 `kling-video-v4-flash`），`first_frame` = 重绘关键帧，3 秒 / 720P，提示词只写 `Static locked-off camera` + 逐项微动 + 锁物件/构图/画风与 `No camera movement, no zoom, no cut, no new objects, no people, no morphing, no flicker, no texture swimming, no text`。
+4. **输入约束（避免白跑）**：首帧文件须 < 5,242,880 字节；2K PNG 先用 `ffmpeg -vf scale=1920:1080:flags=lanczos -q:v 2` 转 16:9 JPEG（约 0.5MB）。不支持的音频参数（如 Flash 的 `generate_audio`）直接省略，不要传；`first_frame` 与 `reference_*` 不可混用。
+5. **四步验收**：① `ffprobe` 核对分辨率/帧率/时长/体积；② `ffmpeg -vf "select='eq(n,0)+eq(n,mid)+eq(n,last)',scale=960:-2,tile=3x1"` 抽首中尾三帧拼图，目检构图、物件、线稿、闪烁（注意末帧索引为 `nb_frames-1`，别越界）；③ 用 PIL+numpy 算首末帧 MAE（24–255 尺度下 < 10 说明循环接缝风险低）；④ 在真实 `index.html` 中临时替换 `<video src>` 并截图桌面 1440 与移动 390，核对白色标题/主张句在左侧遮罩上的可读性，不改动磁盘正式素材。
+6. **落地决策**：试片通过后，或零额外成本放大至 1080P/25fps 并做首尾 0.3s 交叉淡化直接替换（锐度略降、循环周期短），或选支持 `last_frame` 的模型出 5 秒 1080P 正式版（首末帧同图锁循环）。素材源自订阅壁纸时仅本地演示、不宣称原创。
+
+### 12.14 10 秒完全体：首尾帧锁循环与上线压制（v1.17.0）
+
+3 秒平价试片验收通过后，用户确认「直接走 10 秒完全体」时按以下执行：
+
+1. **模型选择**：不传 `model` 时自动匹配的首个首尾帧模型（如 MiniMax H3）仅支持 768P / 2K，要求 1080P 且与 Kling Flash 试片同代画风时显式指定 `kling-video-v4`（支持 `first_frame` + `last_frame`、1080P、3–30s）；`kling-video-v4.5-preview` 同为备选。
+2. **锁循环**：`first_frame` 与 `last_frame` 传**同一张** 1920×1080 关键帧 JPEG（<5MB），提示词在试片版基础上把结尾改为 `smooth seamless loop returning to the exact starting composition, 10 seconds`。实测首末帧 MAE 由「仅首帧 3 秒」的 6.92/255 降至 2.78/255（p95 9.0），循环点几乎不可见。
+3. **验收**：`ffprobe` 核对 1920×1080 / 24fps / 241 帧 / 10.04s；首中尾三帧拼图目检构图、物件与线稿稳定；首末帧 MAE < 5 视为循环合格。
+4. **上线压制**：Kling 4.0 输出带 AAC 音轨且约 16.7MB，必须剥离并统一为站内规格：
+   ```bash
+   ffmpeg -y -i seaside-25d-10s.mp4 -an -vf "fps=25,scale=1920:1080:flags=lanczos"      -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart demos/assets/hero/seaside.mp4
+   ```
+   首帧导出 `seaside-poster.jpg`（`-q:v 3`，约 190KB）。替换前把原写实素材备份至 `research/style-tests/*-photo-orig.*`。成品约 2.2MB / 1920×1080 / 25fps / 10.04s / 251 帧 / 无音轨。
+5. **站点回归**：`?hero=seaside` 与默认随机均验证 `readyState=4`、视频正常播放（`currentTime` 递增）、桌面 1440 与移动 390 无横向溢出、无 JS 报错、白字主张句在左侧遮罩上清晰可读、圆点与滑动切换正常。
+6. **风格一致性提醒**：若首屏保留另一版写实素材（如雨夜栈道），上线 2.5D 后两版风格差异明显，须主动向用户指出并询问是否统一转 2.5D，不得擅自替换另一版。
+
+### 12.15 首屏画风统一与业务线去重（v1.18.0）
+
+1. **画风统一优先于多版随机**：多版随机入场的前提是各版气质一致。当其中一版升级为 2.5D 而另一版仍是写实摄影时，收敛为单版 2.5D；移走旧视频与 poster 到 `research/style-tests/*-orig.*` 备份，不直接删除；`.hero-bg` 只留一个 `video` 与一个对应 `.hero-mask.on`，删掉不再使用的遮罩规则。
+2. **切屏能力隐藏而非删除**：用户说「切屏可留可不留，但目前不要显示」时，设 `.hero-switch{display:none}` 保留 DOM 与 `apply()` / 滑动 / 键盘 / 圆点逻辑；JS 中 `let idx = 0` 单版容错，`nextBtn` 判空调用；后续加版只需追加 `<video>` 与 `.hero-mask` 并把 `.hero-switch` 改回 `display:inline-flex`。
+3. **两行业务线去重（保留斜杠排版形态，换视角不换密度）**：用户指出 `.sub` 与 `.tags` 重复、随后又说「上一个重复排版好看，恢复一下，不过想想写什么合适」时，所留恋的是**斜杠 + 中点分隔的短词串形态与上下两行的信息密度**，不要改成长句也不要删行。让两行语义分层但形态对齐：
+   - `.sub`（14px 浅灰）：保留 `A / B / C · D / E` 节奏，从「业务品类」切换为「制作链路」，主推「分镜 / 生成 / 剪辑 · 包装 / 成片」，回答「怎么做」，与 `.claim` 的理念句和 `.tags` 的业务词都不重复；备选「AIGC 叙事 / 商业影像 / 带货转化」（三条上位业务域）、「剧情 / 广告 / 带货 · 横竖屏全适配」（题材与画幅）。交付时给主推 1 条 + 备选 2–3 条说明取舍，用户可一行替换；
+   - `.tags`（胶囊）：回答「做什么」，按用户最新口径列五项业务线，如 `AI 漫剧 / 达人口播 / 剧情带货 / 品牌 TVC / 创意广告`；
+   - 关于区「擅长方向」同步同一组五项，保持全站口径一致。
+4. **窄屏排布**：≤760px 对 `.hero .tags` 加 `max-width:300px`，五项形成 3+2 两行；不加时 390px 会排成 4+1，末项单独成行失衡。575px 同样为 3+2，≥1440px 为单行，全部无横向溢出。
+5. **验收**：单 video 且 `readyState=4` / `currentTime` 递增；`.hero-switch` 计算样式 `display:none` 且 `offsetParent===null`；五项标签文案与顺序准确；390 / 575 / 1440 / 1907 四档七处容器左边界全等（22 / 22 / 58 / 76）；导航胶囊与「合作洽谈 → #contact」回归通过；无 JS 报错。
+
+### 11.10 真实作品入库、片名与主角封面（v1.22.0）
+
+1. **入库范围以用户确认为准**：用户说「只搞这三个，其他都不适合当作品」时，`works-demo.js` 只保留确认条目，其余公开作品不铺进网格；后续新作品按同一数据结构增补。职务按前期核实的信息结构文档如实标注（如 10 条「总导演」、1 条竖屏广告「剪辑」），不得把剪辑混成导演，也不虚构播放量、人气或项目简介。
+2. **筛选分组必须非空**：`CAT_ORDER` 只列真实存在作品的类目，依赖 `gridWorks.some(w => w.cat === c)` 派生按钮（主推去重见 §11.11）；3 条作品收敛为 `全部 / AIGC 剧情短片 / 商业广告`（网格 2 + 主推 1，按钮计数 2 / 1 / 1），不留 0 张空类目。主推 `FEATURED_ID` 指向真实主推作品，主推卡 `.fc-cap` / `.fi-type` / `.fi h3` / `.hook` / `.fi-meta` / `.fc-time` 全部与数据文件一致；弹窗 fallback、`.mtitle .chip` 判定改为 `w.id === FEATURED_ID`，`.mbody p` 输出真实简短 `note`，`aria-label` 用去 `<br>` 的纯文本；全文不得残留第三方演示标题与数据。
+3. **片名的主谓与因果先核实再写**：按对标短剧「具体物件/数字 + 能力翻盘的代价」句式给候选时，先锁叙事主语（用户认定「女主才是主角」）与真实因果。用户纠偏「抓到摸鱼只是小插曲，而且女主并没有举报」后，不得以摸鱼或摸鱼记录为主事件/陷害由头；不得虚构成片里未出现的金额、天数、文件、台词或结局。定名后原名写入 `note` 溯源（如「原名《浅渊》」）。长标题交付前用 Playwright 在 1440 与 390 预检 `.fi h3` 自动断行，必要时在逗号后手动 `<br>`，避免把「却成了」拆开。
+4. **围绕主角截图做封面**：用户给播放页截图且说明「只要主角对上，背景光线构图都可以不与本集有关」时，先从截图裁出无进度条/无水印的干净帧，再合成 16:9 1600×900 封面（暗调统一、降饱和、左侧暗场供 `.fc-badge` 与 `.fc-cap` 阅读、暗角），比 AI 重绘更能保证人物一致。
+5. **主推卡内实测播放按钮遮挡**：`.fc-play` 是正中 76px 白色圆，必须把候选封面套进 `#featCard` 截图检查。主角正脸居中时按钮会压在鼻梁/双眼之间；若用户仍选该版封面，须如实指出遮挡并给出「主体右移避让」或「播放按钮移至角落/hover 显现」两个不改封面的选项，不得擅自改用户已选定的封面。
+6. **验收**：390 / 575 / 1440 / 1907 / 2560 五档无横向溢出、无 JS 报错、封面全部加载；筛选按钮数量与计数准确且每组非空（商业广告 1、AIGC 剧情短片 2、全部 3），点击后卡片数随之变化；弹窗标题、简介、时长与热度与数据文件一致；`document.body.innerText` 不含第三方演示标题或免责词。
+
+### 11.11 少作品布局：主推与网格去重、自适应列数与信息分层（v1.23.0）
+
+1. **主推作品不再重复进网格**：作品总数少到 3 条时，若 `FEATURED_ID` 同时出现在主推大卡和下方网格，同一封面/同一作品会连着出现两次，用户会判「排版怪怪的」。在 JS 中派生 `const gridWorks = works.filter(w => w.id !== FEATURED_ID)`，筛选按钮计数、`cats` 派生与 `renderGrid()` 一律基于 `gridWorks`，`renderGrid` 的「共 N 部」即网格数；主推另计，弹窗仍可从 `works` 全量按 id 找到。
+2. **网格列数随作品数自适应**：把 `.grid` 从固定 `repeat(3,minmax(0,1fr))` 改为 `repeat(auto-fit,minmax(320px,1fr))`（保留 ≤1080 两列、≤760 单列覆盖）。2 条作品时在宽屏自动等宽铺成两列而非「两列 + 一空位」；后续增补到 3 条以上自动回到三列，无需改 CSS。
+3. **主推左右信息分工、不重复同一标签**：`.fc-badge`（本期主推）+ `.fc-cap`（职场智斗 / AIGC 剧情短片）+ `.fi-kicker`（FEATURED + AIGC 剧情短片 / 总导演）+ `.fi-meta` 三项一行（类别 / 时长 / 热度）各司其职，避免「本期主推」「FEATURED」「总导演」在相邻区域反复出现。`.fi-meta` 用 `repeat(3,minmax(0,1fr))` 单排，≤760 保持三列并收紧 gap；配合 `.fi h3` / `.hook` / `.fi-meta` 间距收紧，使 1440 下右列高度（约 371px）略小于封面（420px）并居中，消除右列下沉感。
+4. **无剧情信息时按画面可见事实与真实数字命名**：给「第一集（猫）」改名时若尚无剧情，只取封面可见元素与已核实时长（如《石板路上，两个人的一分钟》，画面为两人走石板路、时长 01:00）；给竖屏广告改名时只取真实时长与产品（如《39 秒，把一只礼盒剪成一支广告》，动词「剪」如实对应「剪辑」职务），不编冲突、结局或导演归属，原名一律写入 `note` 溯源。
+5. **验收**：五档宽度无横向溢出、无 JS 报错；筛选三类均非空且计数与网格一致（全部 2 / AIGC 剧情短片 1 / 商业广告 1），点击后卡片数变化；网格内不含 `FEATURED_ID`；1440 下主推左右列高差 ≤60px、网格两卡等宽；弹窗 `note` 含原名溯源。
