@@ -63,3 +63,4 @@
 | 2026-12-31 | 参数句去说明书化硬规则 | writing_pipeline.md | `143a744` / `fe3574c` |
 | 2026-12-31 | 呼吸感机制、体系总索引、采集规范、双 skill 引用 | breath_and_voice.md、INDEX.md、两 skill SKILL.md | `b6b7b8a` / `f47fdad` |
 | 2026-12-31 | CTA 必选口径修正（微店保留无界面动作型 CTA）、营销带货正式调用工序接入 | platform_rules.md、hook_cta_bank.md、writing_pipeline.md、INDEX.md、两 skill SKILL.md 及营销带货 references | `3e5c072` / `89c5c36` / `b9ce054` |
+| 2026-12-31 | 逻辑链强制落盘：先链后句、逐句对照、交付必须带链（病根：批量产出时链只在脑内过，成句后无法核对） | writing_pipeline.md 第 2/3/6 步 | 本轮 |
