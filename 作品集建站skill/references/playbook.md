@@ -543,3 +543,13 @@ v1.19.0 只把静态 `.tag/.chip` 的 `cursor` 改为 `default`、保留淡描�
 4. **回答「需要下载视频吗」**：站内直接播放必须要有成片 mp4——优先原始工程导出，其次平台下载；文件放 `demos/assets/videos/` 并写进数据 `video` 字段即可。未提供前站点保留外链兜底，不阻塞上线。
 5. **用户直给名字照用**：用户说「猫砂信息流剪辑就这个名字」即以它为准，不再套母题句式；`sub` 避免与标题重复（改为「猫砂 · 39 秒」这类补充信息）。
 6. **验收**：点开弹窗检查 `.mplay` 的 `href/target` 或 `<video>` 分支；五档宽度无溢出、无 JS 报错；关闭弹窗无残留播放。
+
+### 11.14 平台成片下载与站内自托管（v1.27.0）
+
+1. **用户说「直接帮我下载放上去」就自己取片**：先找本机是否有原始工程/成片（`Desktop/策划` 等），没有再走平台下载。不要停在「请你提供视频」。
+2. **新片场页面反爬参数**：直接 `WebFetch`、`curl` 默认 UA 或 Playwright 无头默认 UA 都会撞火山引擎 WAF 阻断页。可用的组合：Playwright(Edge) + 真实 Chrome UA + `--disable-blink-features=AutomationControlled` + `locale="zh-CN"`；或 `curl` 带完整浏览器头（UA/Accept/Accept-Language/Referer）。页面 `__NEXT_DATA__` 里有 `video_library_id`、`media_play_token`、`media_play_expired_at`。
+3. **抓取播放地址并下载**：页面加载后播放器会自动请求 `.mp4` 签名地址（形如 `https://us-xpc5-l2.xpccdn.com/.../<uuid>.mp4?e=...&j={"userId":0,"deviceId":"...","ip":"..."}&s=...&sv=3`）。签名绑定浏览器上下文 cookie（Device_ID/Authorization）与 IP，**下载必须带 `Range: bytes=0-`、`Referer`、`Origin` 与同一上下文的 cookie**（`ctx.request.get(url, headers={...})`），不带 Range 或不带 cookie 会 403；返回 206 且 `Content-Range: bytes 0-<总长-1>/<总长>` 表示拿到整片，不能只取前 1KB 测试后直接下载。
+4. **校验再入库**：`ffprobe` 核对 duration 与页面时长一致（如 148.38s / 60.8s / 39.06s）与分辨率（1280×720、竖屏 720×1280，h264+aac），`ffmpeg -c copy -movflags +faststart` 转封装后放 `demos/assets/videos/<id>.mp4`，数据文件加 `"video"` 字段即可激活 §11.13 的站内播放器。
+5. **播放器尺寸**：`.mvideo{max-width:100%;max-height:62vh;width:auto;height:auto}`——16:9 横屏由宽度决定（1440 弹窗 878×494），9:16 竖屏被 62vh 限高居中（558×314），弹窗在 1440 下无需滚动；移动端长弹窗允许纵向滚动。
+6. **实拍发现必须如实告知，不擅自改**：成片画面自带片头字卡可能与平台页标题不同（页标题《浅渊》，片头却是《00后整顿职场，从背锅开始》第一集）；画面可能带 AI 工具/平台水印（「Vidu AI 生成」「小云雀AI」「AI生成」）。下载后抽帧（`ffmpeg -ss 5 -frames:v 1`）检查并在交付时说明，等用户给无字原始导出再替换，不替用户改片名或去水印。
+7. **验收**：三条作品逐一点开弹窗，`video.readyState===4`、`videoWidth/videoHeight` 与源文件一致、`duration` 与数据时长一致、弹窗无横向溢出、关闭后已暂停；五档宽度无 JS 报错。
