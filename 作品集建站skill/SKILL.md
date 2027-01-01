@@ -2,7 +2,7 @@
 name: 作品集建站
 description: 将 AIGC / AI 影视 / 短剧 / 广告 / 视觉创作者的零散作品，按「先定结构、再治理素材、后交给 AI 开发」的顺序做成可预览、可部署的个人作品网站。Use when 用户要求搭建个人作品集网站、AI 影视作品网站、用 Codex 生成网站、整理作品素材命名、优化作品网站提示词、部署 Netlify 链接，或要求迭代本流程。Do NOT use when 用户只需要写一个纯文本简历、做 PPT、或仅询问网站配色/前端框架概念而不涉及建站执行。
 metadata:
-  version: "1.28.0"
+  version: "1.29.0"
   domain: portfolio-website
   agent_created: true
   triggers: [作品集网站, 个人网站, Codex 建站, AI影视作品集, 素材整理, 万能提示词, Netlify 部署, 迭代本流程]
@@ -227,6 +227,7 @@ metadata:
 - **弹窗播放按钮是死的、点了没反应（v1.26.0）**：`.mplay` 绝不能只是装饰性 `<span>`。无本地成片时做成 `<a href=w.url target=_blank>` 并加「在新片场观看 ↗」兜底；有 `video` 字段则渲染 `<video controls>` 内嵌播放（9:16 竖屏用 `max-height:72vh;width:auto` 居中），关闭时 `pause()` 并清空 `#mbox`。用户直给的片名（如「猫砂信息流剪辑」）直接采用，不再硬套母题句式。见 `references/playbook.md §11.13`。
 - **以为平台成片下不下来、或下下来不能用（v1.27.0）**：新片场页面对 WebFetch/默认 UA 会被 WAF 拦，但 Playwright(Edge)+真实 Chrome UA+`--disable-blink-features=AutomationControlled` 可正常加载；播放器自动请求的 `.mp4` 签名地址绑定 cookie/IP，下载必须带 `Range: bytes=0-`、`Referer/Origin` 与同上下文 cookie 才能拿 206 整片。`ffprobe` 核对时长分辨率、`-c copy -movflags +faststart` 转封装后放 `demos/assets/videos/<id>.mp4` 并加 `video` 字段。抽帧检查片头字卡/水印（片头可能与页标题不同、可能带 AI 水印）并如实告知，不擅自改用户片名。见 `references/playbook.md §11.14`。
 - **视频自托管后仍然「看不了」：遮罩盖住控制条、无可见播放入口（v1.28.0）**：先别怀疑编码——h264+aac 的 mp4 在无 Range 的 `SimpleHTTP` 下也能 `readyState=4` 起播；病根是 `.mcover::after` 渐变遮罩在 `has-video` 状态仍叠在 `<video>` 上，控制条被压暗且点击命中的是 `.mcover` 不是 `VIDEO`。修 `.mcover.has-video::after{display:none}`，配 `<button class="mplay mplay-video">`（`.mcover.paused` 才显形）、打开即 `v.play().catch()` 借用户手势起播、`error` 时 `.failed` 隐藏视频与圆钮并显示 `.mfall` 新片场兜底，`mfoot` 常驻外链；`mfoot` 加入后竖屏在 1440 会多出约 47px 滚动，`max-height` 62vh→56vh。验收用 `elementFromPoint` 确认控制条命中 `VIDEO`。见 `references/playbook.md §11.15`。
+- **治愈系日常作品硬套冲突句式 / 只按画面起说明文名（v1.29.0）**：猫片是暖色夕阳、橘猫、猫砂与「新人」梗的治愈日常，不是职场爽剧，命名不得再套「具体事件 + 代价/反转」冲突句式，改参考日常系动画与轻小说取名法（「其实…」反转自述式《其实是治愈系的》、生活动作白描式《同居人时而在腿上，时而在头顶》、设定混搭式《同居人是猫》）。用户直给的《其实是治愈系的》直接用，同步 `sub` 改「总导演 · 治愈日常」、`note` 改「AIGC 治愈系日常短片 · 总导演 · 原名《第一集（猫）》 · 新片场公开作品」，原名留 `orig`/`note` 溯源，`cat` 类目与筛选计数不动。见 `references/playbook.md §11.12` 第 10 条。
 - **用近白整块反转制造呼吸感（v1.8.0）**：苹果式 `#000000` / `#f5f5f7` 交替是参考出处，不是强制模板；在暗调影像站中「关于」区突然变白会被判「突兀、风格割裂」，须改用同色系明度阶梯 + 首屏高光细线。
 - **盲目照抄原资料**：只提炼流程与判据，不复制版权声明、推广段落或原文提示词全文。
 - **把「10 分钟」当承诺**：按素材规模如实评估，规模较大时拆轮执行并逐轮验收。
