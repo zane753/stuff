@@ -166,3 +166,7 @@
 ## v1.27.0 新增口径
 
 - **平台成片下载与自托管**（`playbook.md` §11.14）：新片场 WAF 绕过（真实 UA + 反自动化参数）、`.mp4` 签名地址需 `Range: bytes=0-` + cookie 下载、`ffprobe` 核对与 faststart 转封装、`assets/videos/<id>.mp4` 入库、弹窗 62vh 限高，以及抽帧发现片头字卡/水印须如实告知。
+
+## v1.28.0 新增口径
+
+- **弹窗视频「看不了」的根因修复**（`playbook.md` §11.15，修订 §11.14 第 5 条）：`.mcover::after` 渐变遮罩在 `has-video` 状态仍覆盖原生控制条并拦截点击，改 `display:none`；新增中央播放键（`.mplay-video`，仅暂停态显形）、打开即借手势 `play()` 起播、`error` 时 `.failed` + `.mfall` 新片场兜底，`mfoot` 外链常驻；`mfoot` 加入后 `max-height` 62vh→56vh 消除竖屏滚动；`SKILL.md` 新增 Gotcha。
