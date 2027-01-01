@@ -8,7 +8,7 @@ description: >
   搜岗位每日工作、定成长或迭代本流程。
   Do NOT use when 用户只做纯求职方向讨论、规划赛道或询问岗位池，或仅需要读取简历文字内容。
   metadata:
-  version: "1.39.0"
+  version: "1.40.0"
   domain: career-resume
   triggers: [改简历, 对标简历, 自己的简历, 机筛, 四字能力模型, 硬实力, 软实力, 实习等级, 一手调研, 后台子智能体, 成长, T度, T梯队, 四字真言, ATS匹配检查表, 落盘docx]
 ---
@@ -312,7 +312,7 @@ python "<workbuddy-docx 插件目录>/skills/html-to-doc/scripts/convert_doc.py"
 
 ## 五、版本纪律与协作
 
-1. 任何流程、方法论、判断口径、标签体系、成长维度、表格规范或文件边界调整，**先执行一次 `git commit`**（固化前态），**再迭代本 skill** 的 `SKILL.md` 或 `references/`，完成后再 commit 一次。顺序不可颠倒，详见根目录 `AGENTS.md`。
+1. 任何流程、方法论、判断口径、标签体系、成长维度、表格规范或文件边界调整，**先执行一次 `git commit`**（固化前态），**再迭代本 skill** 的 `SKILL.md` 或 `references/`，完成后再 commit 一次。顺序不可颠倒，详见根目录 `AGENTS.md`。**迭代时必须清理与最新口径冲突的旧口径**（旧表述、旧定案、旧公式名、被推翻的示例），不得只追加新口径不清旧——追加不清会造成 skill 内部新旧打架，实际执行只能靠对话上下文兜底（2027-01-01 用户明确「每次流程调整的时候都需要迭代 skill（需要清理旧口径）」，v1.38.0 清理教训固化）。
 2. 保留四处各有用途的位置并同步（权威源 `Documents/GitHub/stuff/改简历skill/`、技能栏安装位 `~/.workbuddy/skills/改简历/`、项目级工作区自包含副本 `.workbuddy/skills/改简历/`、打包分发源 `~/.qclaw/skills/resume-writing-workflow/`），四处**正文逐字一致**，仅 qclaw 的 frontmatter 适配 kebab-case `name: resume-writing-workflow`；按 `quick_validate.py` + `package_skill.py` 重打包 `改简历.skill`。同步 `.workbuddy/memory/MEMORY.md` 与当日日志后推送远端。
 3. 后台调研子智能体任务书：`references/research-subagent.md`；一手证据台账与工作↔能力映射落 `output/research/`。
 
