@@ -104,7 +104,7 @@ def main():
     # 软实力并入硬实力条【四字】〔硬实力｜所属大类｜T档＋软实力｜所属大类〕；
     # 不单列软实力条、每条最多 1 个软实力、软实力总量少于硬实力条数
     entries = list(re.finditer(
-        r"([①②③④⑤⑥⑦⑧⑨⑩])(【([^】]+)】)\s*(〔([^〕]+)〕)?", text))
+        r"([①②③④⑤⑥⑦⑧⑨⑩])(【([^】]+)】)\s*(〔([^〕]+)〕)?([^①②③④⑤⑥⑦⑧⑨⑩]*)", text))
     unlabeled = [m.group(2) for m in entries if not m.group(4)]
     not_four = [m.group(2) for m in entries if len(m.group(3)) != 4]
     category_counts = {"硬实力": 0, "软实力": 0}
@@ -128,7 +128,7 @@ def main():
         body = m.group(5)
         if not body:
             continue
-        in_intern = m.start() >= i_start and (i_end < 0 or m.end() <= i_end)
+        in_intern = m.start() >= i_start and (i_end < 0 or m.start() < i_end)
         segs = [seg.strip() for seg in body.split("＋") if seg.strip()]
         hard_part = None
         soft_parts = []
@@ -185,13 +185,23 @@ def main():
         if lab in category_map and category_map[lab] != cat
     ]
 
-    # 文风检查（v1.13.0）：经历正文（首个「：」之后）禁顿号；标签行机筛关键词枚举不受限
+    # 文风检查（v1.13.0→v1.52.0 修复：此前 group(5) 是〔〕标注内容、检查虚过，现改检查正文组）：
+    # 经历条正文（「：」之后）禁顿号与「及」；标签行与证据行机筛关键词枚举不受限；扫描止于「职业技能」节
+    def entry_body(m):
+        tail = m.group(6) or ""
+        cut = tail.find("职业技能")
+        return tail[:cut] if cut >= 0 else tail
     body_dunhao = []
+    body_ji = []
     for m in entries:
-        tail = m.group(5) or ""
+        tail = entry_body(m)
         cidx = tail.find("：")
-        if cidx >= 0 and "、" in tail[cidx + 1:]:
-            body_dunhao.append(m.group(2))
+        if cidx >= 0:
+            if "、" in tail[cidx + 1:]:
+                body_dunhao.append(m.group(2))
+            if "及" in tail[cidx + 1:]:
+                body_ji.append(m.group(2))
+    authority_hits = [k for k in ["统筹编排", "统筹规划", "统筹调度", "排定活动节奏", "统筹"] if k in text]
     # 第二层：三段实习经历合起来对中实习目标岗位 ATS 的覆盖度
     target_ats = {}
     missing_target_hard = []
@@ -231,6 +241,8 @@ def main():
         "missing_main_terms": blocking_missing,
         "t0_leak_in_self_resume": t0_leak,
         "forbidden_hits": found_forbidden,
+        "body_ji_hits": body_ji,
+        "authority_word_hits": authority_hits,
         "ai_standalone_label_hits": ai_label_hits,
         "entry_count": len(entries),
         "unlabeled_entries": unlabeled,
@@ -271,6 +283,8 @@ def main():
         if args.tier == "T2":
             print("自己的简历 T0 授权词泄漏:", t0_leak or "无")
         print("禁用词命中:", found_forbidden or "无")
+        print("正文「及」残留（口径27，暂提示）:", body_ji or "无")
+        print("执行层高授权词残留（口径27，暂提示）:", authority_hits or "无")
         print("AI 独立能力标签命中:", ai_label_hits or "无")
         print("四块结构缺失:", missing_sections or "无")
         print(f"经历条数: {len(entries)} | 未标软硬: {unlabeled or '无'} | 非四字真言: {not_four or '无'} | 非法/抽象大类: {invalid_category or '无'}")
