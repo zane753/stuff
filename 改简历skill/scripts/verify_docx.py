@@ -97,8 +97,9 @@ def main():
     text = read_docx_text(args.docx)
     tiers = ["T0", "T1", "T2"] if args.tier == "all" else [args.tier]
     # T0 是"最高位标尺/差距清单"，只作提示不 blocking；T1/T2 为主体词库，缺失则未通过
+    # --tier all＝不分层校验（词库尚未按业务线拆分，跨线复用旧词库会误报），只作提示
     missing_by_tier = {t: [k for k in T_TERMS[t] if k not in text] for t in tiers}
-    blocking_missing = [k for t in tiers if t != "T0" for k in missing_by_tier[t]]
+    blocking_missing = [] if args.tier == "all" else [k for t in tiers if t != "T0" for k in missing_by_tier[t]]
     found_forbidden = [k for k in FORBIDDEN if k in text]
     ai_label_hits = [k for k in AI_STANDALONE_LABELS if k in text]
     # 能力模型只能是四字真言：硬实力为主条【四字】〔硬实力｜所属大类｜T档〕，
